@@ -191,11 +191,11 @@
             "templateHash": "3fccaa1a4a65832af3a57638bf2be8884e2fc732c7aa8b2c9aa537805bac809f"
         },
         "tools/schema/pipeline.schema.json": {
-            "hash": "9a5f9de1c4bc2223f8d7688fe42f63d6b7de83f14e47e3fc2929f332ae631c77",
+            "hash": "36f92a79517fceee2af0f8da7dab7521dab0709ab915c2c6cbda93626b020d16",
             "templateHash": "022dbdb5b8030d8aa5802a40d59c46255546be13bda781d3fd1baba7a90f1bf8"
         },
         "tools/schema/schema-manifest.json": {
-            "hash": "04c9fdf84313760830a5c8eb9c336b018a3480ee6824b7e9ced30748924bc013",
+            "hash": "f60c90c37db11e1b54a16b6c36aee858563c08b60e0dbf0d238ebddf7da99cee",
             "templateHash": "3d74d39a564dec1648a0aa1b945bc48ca5607e4a73e3ce7af433b362c7f63493"
         },
         "tools/sync-schema.mjs": {
