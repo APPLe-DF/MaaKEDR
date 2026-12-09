@@ -179,7 +179,7 @@
             "templateHash": "5c158bda7393675ec21f0fe0239400a8683cfbc7a509410dc3fd06cc556a766c"
         },
         "tools/schema/interface.schema.json": {
-            "hash": "010a72ad212f173ad1fa96f466abc4a94334e51f37e13fc500894b0f3749c62b",
+            "hash": "24bd78b1b3193733d0351a974c5524a5e34abd4c071468c0a2d4e5c0d7d2d95c",
             "templateHash": "4305d4cb804c1598feef224457d428a9b8acde58b868845c850eb124930d9ef5"
         },
         "tools/schema/interface_config.schema.json": {
@@ -195,7 +195,7 @@
             "templateHash": "022dbdb5b8030d8aa5802a40d59c46255546be13bda781d3fd1baba7a90f1bf8"
         },
         "tools/schema/schema-manifest.json": {
-            "hash": "234e9d5943f53a8ae8c765c33c78ea19fa50d37b06f52c6bbad4e549f5926ba2",
+            "hash": "547c0269f23d1d4b1d82e227db54565c3e15e0323421784f31c4f57d40d51fed",
             "templateHash": "3d74d39a564dec1648a0aa1b945bc48ca5607e4a73e3ce7af433b362c7f63493"
         },
         "tools/sync-schema.mjs": {
