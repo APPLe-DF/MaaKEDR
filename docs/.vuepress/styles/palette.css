@@ -223,6 +223,25 @@ html[data-theme="dark"] {
     }
 }
 
+html.cedar-switching::view-transition-old(root) {
+    z-index: 1;
+    opacity: 1;
+}
+
+html.cedar-switching::view-transition-new(root) {
+    z-index: 2;
+    animation: cedar-reveal 520ms ease-in-out both !important;
+}
+
+@keyframes cedar-reveal {
+    from {
+        clip-path: circle(0 at var(--cedar-origin));
+    }
+    to {
+        clip-path: circle(var(--cedar-radius) at var(--cedar-origin));
+    }
+}
+
 @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
         body:has(.vp-doc-container)::after {

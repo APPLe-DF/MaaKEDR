@@ -1,4 +1,6 @@
 import { defineClientConfig } from 'vuepress/client'
+import { nextTick } from 'vue'
+import { useDarkMode } from 'vuepress-theme-plume/composables'
 
 import HomeDownload from './components/HomeDownload.vue'
 import HomeFX from './components/HomeFX.vue'
@@ -12,6 +14,36 @@ import './styles/home-hero.css'
 export default defineClientConfig({
   rootComponents: [ReadingMode],
   enhance({ app, router }) {
+    let switching = false
+    app.provide('toggle-appearance', async (event: MouseEvent) => {
+      if (switching) return
+      const dark = app.runWithContext(() => useDarkMode())
+      const toggle = () => {
+        dark.value = !dark.value
+        return nextTick()
+      }
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return toggle()
+      }
+
+      const root = document.documentElement
+      const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
+      const x = event.detail ? event.clientX : bounds.left + bounds.width / 2
+      const y = event.detail ? event.clientY : bounds.top + bounds.height / 2
+      const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))
+      root.style.setProperty('--cedar-radius', `${radius}px`)
+      root.style.setProperty('--cedar-origin', `${x}px ${y}px`)
+      root.classList.add('cedar-switching')
+      switching = true
+      try {
+        await document.startViewTransition(toggle).finished
+      } finally {
+        switching = false
+        root.classList.remove('cedar-switching')
+        root.style.removeProperty('--cedar-origin')
+        root.style.removeProperty('--cedar-radius')
+      }
+    })
     // Plume 的 home config 会把未知 type 当作全局组件解析，注册后即可作为一个首页块使用。
     app.component('HomeDownload', HomeDownload)
     app.component('HomeFX', HomeFX)
