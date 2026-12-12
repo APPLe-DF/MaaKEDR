@@ -11,7 +11,7 @@ icon: jam:write-f
 
 ```text
 docs/
-├── README.md           # 语言选择首页
+├── README.md           # 按浏览器首选语言跳转，中文进入 zh，其他进入 en
 ├── zh/                 # 简体中文
 │   ├── README.md
 │   ├── manual/         # 用户手册

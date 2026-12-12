@@ -13,7 +13,7 @@ config:
       hero:
           name: MaaKEDR
           tagline: KEDR Automation Assistant
-          text: Powered by MaaFramework — Image technology + simulation control, free your hands
+          text: Let MaaKEDR log in, claim rewards and farm resources while you take a break from the daily grind.
           actions:
               - theme: brand
                 text: Download
@@ -41,27 +41,34 @@ config:
       lang: en
     - type: features
       title: Feature List
-      description: Automation tasks covering dailies, resources and events. Contracts live in the Protocol docs below.
+      description: Select a task to see how it works and what you can configure.
       features:
           - title: Game Launch
+            link: /en/protocol/startup.html
             icon: ri:play-circle-line
             details: Game Launch → Login → Main Interface
           - title: Claim Rewards
+            link: /en/protocol/claim-rewards.html
             icon: ri:gift-line
             details: Daily/Weekly, Battle Pass, Mailbox, Dispatch
           - title: Resource Farming
+            link: /en/protocol/farm-resources.html
             icon: ri:fire-line
             details: Auto battle loop + stamina handling
           - title: Remaining Stamina
+            link: /en/protocol/farm-resources.html#remaining-stamina
             icon: ic:outline-fast-forward
-            details: Clears stamina fixed, drains leftover stamina
+            details: Use remaining stamina on repeat runs
           - title: PvP Auto Battle
+            link: /en/protocol/pvp.html
             icon: ri:sword-line
             details: Automatically completes arena battles
           - title: Event Stages & Shop
+            link: /en/protocol/event-stage.html
             icon: ri:treasure-map-line
             details: Event stage progression + shop exchange
           - title: Stamina Info
+            link: /en/protocol/stamina-info.html
             icon: ri:heart-pulse-line
             details: Reads home-screen stamina and reports refill time
     - type: features

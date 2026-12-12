@@ -13,7 +13,7 @@ withDefaults(defineProps<{type?: string; index?: number; onlyOnce?: boolean}>(),
  * 1. 顶部滚动进度条（fixed，2px，不占文档流）
  * 2. 功能卡片里的指针光斑（把鼠标坐标写进 --hp-mx / --hp-my，绘制交给 CSS）
  * 3. hero 滚出视口后停掉首屏常驻动画（data-hp-hero-away）
- * 4. 卡片滚动进场（data-hp-reveal + is-revealed）
+ * 4. 卡片滚动进场（is-revealed）
  *
  * 启用条件分两类：
  *   - 进度条、hero 离屏暂停、滚动进场：只要求用户没开「减少动效」，
@@ -31,8 +31,6 @@ let home: HTMLElement | null = null;
 let hero: HTMLElement | null = null;
 let heroObserver: IntersectionObserver | null = null;
 let revealObserver: IntersectionObserver | null = null;
-let revealFallback: number | undefined;
-let revealFlush: (() => void) | null = null;
 let enabled = false;
 let finePointer = false;
 let raf = 0;
@@ -120,71 +118,22 @@ function stop() {
     queued = false;
 }
 
-/**
- * 滚动进场：先给根节点打上 data-hp-reveal（CSS 里只有这个属性存在时才进入
- * "半透明 + 下移"的初始态），再逐个观察卡片。
- * 已经在视口内的元素不参与观察，直接标成已进场——避免打开页面时首屏先闪一下半透明。
- * 任何一步失败都只是没有入场动画，内容始终可见。
- */
 function setupReveal(root: HTMLElement) {
     if (typeof IntersectionObserver === "undefined") return;
 
     const targets = root.querySelectorAll<HTMLElement>(".vp-home-feature, .home-download .group, .home-stats .stat");
     if (!targets.length) return;
 
-    const viewport = window.innerHeight;
-    const pending: HTMLElement[] = [];
-    for (const el of targets) {
-        // 进入视口下沿之前不位移，已经在屏幕里的直接算已进场。
-        if (el.getBoundingClientRect().top < viewport * 0.92) el.classList.add("is-revealed");
-        else pending.push(el);
-    }
-
-    root.setAttribute("data-hp-reveal", "");
-    if (!pending.length) return;
-
-    let observerFired = false;
-    const reveal = (el: Element) => {
-        el.classList.add("is-revealed");
-        revealObserver?.unobserve(el);
-    };
-    revealObserver = new IntersectionObserver(
-        (entries) => {
-            observerFired = true;
-            for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                reveal(entry.target);
-            }
-        },
-        // 底部内缩 8%：卡片刚探进屏幕下沿时不急着动，滑到差不多能看清时才进场。
-        {rootMargin: "0px 0px -8% 0px"},
-    );
-    for (const el of pending) revealObserver.observe(el);
-
-    // 兜底只看“观察器到底有没有回调”：IntersectionObserver 对每个被观察元素一定会
-    // 先回调一次（哪怕 isIntersecting 是 false），所以 2 秒内一次都没有，就说明它没在工作，
-    // 此时无条件全部放行。不能无条件定时全放出来——那会让之后滚动到的卡片失去入场动画。
-    revealFallback = window.setTimeout(() => {
-        if (observerFired) return;
-        for (const el of pending) reveal(el);
-        revealObserver?.disconnect();
-        revealObserver = null;
-    }, 2000);
-
-    // 最后一道保险：进场只影响位移，但万一某张卡因为异常路径永远收不到 is-revealed，
-    // 它就会一直偏 22px。滚动结束时把当前视口内的卡片无条件放行，代价只是少一次动画。
-    // 注意：这里每帧对 pending 逐个 getBoundingClientRect，是一次强制布局。
-    // pending 只包含"还没进过场"的卡片（首屏之外的那部分，通常 ≤ 十几张），
-    // 且每张一旦进场就移出 pending，所以开销随滚动递减。
-    // 如果以后首页卡片数量大幅增加（比如上百张），应改为节流或用 IntersectionObserver 兜底。
-    const flushVisible = () => {
-        for (const el of pending) {
-            const rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight && rect.bottom > 0) reveal(el);
+    revealObserver = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            entry.target.classList.add("is-revealed");
         }
-    };
-    window.addEventListener("scroll", flushVisible, {passive: true});
-    revealFlush = flushVisible;
+    });
+    for (const target of targets) {
+        if (target.getBoundingClientRect().top >= window.innerHeight) revealObserver.observe(target);
+    }
 }
 
 onMounted(() => {
@@ -231,9 +180,6 @@ onBeforeUnmount(() => {
     heroObserver = null;
     revealObserver?.disconnect();
     revealObserver = null;
-    window.clearTimeout(revealFallback);
-    if (revealFlush) window.removeEventListener("scroll", revealFlush);
-    revealFlush = null;
     home?.removeAttribute("data-hp-hero-away");
     lastTarget?.style.removeProperty("--hp-mx");
     lastTarget?.style.removeProperty("--hp-my");

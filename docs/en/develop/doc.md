@@ -11,7 +11,7 @@ How to edit the MaaKEDR docs site (VuePress Theme Plume).
 
 ```text
 docs/
-├── README.md           # language-selection homepage
+├── README.md           # redirects to zh for Chinese browser locales and en otherwise
 ├── zh/                 # Simplified Chinese
 │   ├── README.md
 │   ├── manual/         # user manual

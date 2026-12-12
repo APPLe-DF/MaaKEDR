@@ -23,10 +23,7 @@ export default defineThemeConfig({
   ],
   navbarSocialInclude: ['qq', 'github'],
 
-  footer: {
-    message: 'AGPL-3.0 License',
-    copyright: 'Copyright © 2025 APPLe-DF',
-  },
+  footer: false,
 
   locales: genThemeLocales(),
 })
