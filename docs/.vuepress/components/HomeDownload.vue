@@ -53,7 +53,8 @@ const TEXT = {
         hint: "MFAA 与 MXU 只有界面外观的区别，功能完全一致，任选其一即可。",
         version: "当前版本",
         published: "发布于",
-        allVersions: "全部版本",
+        allVersions: "历史版本",
+        notes: "更新日志",
         mirror: "Mirror酱 高速下载",
         unavailable: "发布数据暂不可用（构建时取不到 GitHub Release），请到",
         unavailableTail: "页面查看最新版本。",
@@ -77,6 +78,7 @@ const TEXT = {
         version: "Current version",
         published: "published",
         allVersions: "All versions",
+        notes: "Release notes",
         mirror: "Mirror酱 fast download",
         unavailable: "Release data is unavailable right now (the build could not reach GitHub). See the",
         unavailableTail: "page for the latest version.",
@@ -460,13 +462,14 @@ function mb(bytes: number): string {
             <h2 v-if="title" class="title">{{ title }}</h2>
 
             <p v-if="available" class="meta">
-                <span>{{ t.version }}</span>
-                <code class="version">{{ release.version }}</code>
-                <span class="dot">·</span>
+                <span class="version">{{ t.version }} · {{ release.version }}</span>
                 <span>{{ t.published }} {{ release.publishedAt.slice(0, 10) }}</span>
-                <span class="dot">·</span>
-                <a :href="release.releasePage" target="_blank" rel="noopener noreferrer">{{ t.allVersions }}</a>
-                <span class="dot">·</span>
+            </p>
+            <div v-if="available" class="release-links">
+                <a :href="release.releasePage" target="_blank" rel="noopener noreferrer">{{ t.notes }}</a>
+                <a href="https://github.com/APPLe-DF/MaaKEDR/releases" target="_blank" rel="noopener noreferrer">{{
+                    t.allVersions
+                }}</a>
                 <a
                     class="mirror"
                     href="https://mirrorchyan.com/zh/projects?rid=MaaKEDR&source=maakedr-release"
@@ -474,7 +477,7 @@ function mb(bytes: number): string {
                     rel="noopener noreferrer"
                     ><VPIcon name="ri:rocket-2-line" :size="14" />{{ t.mirror }}</a
                 >
-            </p>
+            </div>
 
             <p v-else class="meta">
                 <span>{{ t.unavailable }}</span>
@@ -485,7 +488,7 @@ function mb(bytes: number): string {
             </p>
 
             <!-- MFAA/MXU 的说明只对桌面包成立，安卓端只有一个壳，不该跟着出现。 -->
-            <p v-if="available && !hideUiHint" class="hint">{{ t.hint }}</p>
+            <p v-if="available && !showCard && !hideUiHint" class="hint">{{ t.hint }}</p>
 
             <!-- 推荐卡：多数情况下只展示一张匹配当前设备的包，其余收进下面的小入口。
                  三种形态：
@@ -495,7 +498,9 @@ function mb(bytes: number): string {
                  识别不出来（iOS、JS 未运行）时整块不渲染，直接回退完整列表。 -->
             <div v-if="showCard" class="picked">
                 <p class="picked-head">
-                    <VPIcon name="ri:computer-line" :size="18" />
+                    <VPIcon
+                        :name="GROUPS.find((group) => group.os === detected?.os)?.icon ?? 'ri:computer-line'"
+                        :size="24" />
                     <span>{{ t.pickedTitle }}</span>
                     <span class="picked-device">{{ deviceLabel }}</span>
                 </p>
@@ -560,6 +565,7 @@ function mb(bytes: number): string {
 
                 <!-- 三条提示互斥：macOS 先告诉用户怎么选；架构不匹配给警告；
                      桌面端本机架构没有对应包时说明原因（而不是静默退回列表）。 -->
+                <p v-if="!hideUiHint" class="hint">{{ t.hint }}</p>
                 <p v-if="needsArchChoice" class="picked-note">{{ t.macHint }}</p>
                 <p v-else-if="missingArch" class="picked-note picked-note-warn">
                     <VPIcon name="ri:error-warning-line" :size="14" />
@@ -672,7 +678,13 @@ function mb(bytes: number): string {
     text-align: center;
 }
 
-.meta {
+.meta,
+.release-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
     margin-bottom: 6px;
     font-size: 14px;
     line-height: 24px;
@@ -688,13 +700,21 @@ function mb(bytes: number): string {
     text-align: center;
 }
 
-.dot {
-    margin: 0 6px;
-    color: var(--vp-c-text-3);
+.release-links {
+    margin: 12px auto 24px;
+}
+
+.release-links a:not(.mirror):hover {
+    color: var(--vp-c-brand-1);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 .version {
-    margin: 0 2px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    background: var(--vp-c-brand-soft);
+    font-weight: 600;
     font-size: 13px;
     color: var(--vp-c-brand-1);
 }
@@ -864,9 +884,9 @@ function mb(bytes: number): string {
    （--vp-home-glass-* 定义在 home-hero.css，触屏/高对比模式在那里一次性退回实色），
    所以它和下面的分组卡是同一块料，不会像第一版那样实心发白、突兀地浮在页面上。 */
 .picked {
-    max-width: 560px;
+    max-width: 620px;
     margin: 0 auto 12px;
-    padding: 16px 20px;
+    padding: clamp(16px, 3vw, 26px);
     background-color: var(--vp-home-glass-bg);
     border: 1px solid var(--vp-home-glass-edge);
     border-radius: 12px;
@@ -877,19 +897,26 @@ function mb(bytes: number): string {
     backdrop-filter: var(--vp-home-glass-blur);
 }
 
+.picked .hint {
+    margin: 14px 0 0;
+    color: var(--vp-c-text-2);
+    text-align: left;
+}
+
 .picked-head {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-bottom: 12px;
-    font-size: 13px;
+    margin-bottom: 18px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--vp-c-text-2);
 }
 
 /* 识别出来的系统 / 架构用等宽字体，读起来像一条检测结果而不是正文。 */
 .picked-device {
+    margin-left: auto;
     padding: 1px 8px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
@@ -914,6 +941,25 @@ function mb(bytes: number): string {
     background-color: var(--vp-home-glass-btn);
     border: 1px solid var(--vp-home-glass-edge);
     border-radius: 8px;
+}
+
+@media (max-width: 520px) {
+    .picked-head {
+        justify-content: center;
+    }
+
+    .picked-device {
+        margin-left: 0;
+    }
+
+    .picked-body .picked-ui {
+        flex-basis: 100%;
+    }
+
+    .picked-ui .picked-ui-btn {
+        flex: 1;
+        min-height: 38px;
+    }
 }
 
 .picked-ui-btn {
@@ -947,6 +993,7 @@ function mb(bytes: number): string {
    看起来就像"默认已经很亮，移上去反而变暗"。光晕用两层 box-shadow：
    贴边一层保证在任何背景上都能看出边界，外扩一层负责氛围。 */
 .picked-dl {
+    min-height: 48px;
     display: inline-flex;
     flex: 1;
     gap: 8px;
@@ -1056,7 +1103,7 @@ html[data-theme="dark"] .picked-dl:focus-visible {
 }
 
 .others:not([open]) {
-    max-width: 560px;
+    max-width: 620px;
     margin-bottom: 12px;
 }
 

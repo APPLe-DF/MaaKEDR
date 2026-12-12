@@ -16,6 +16,7 @@ export default defineThemeConfig({
   logo: '/images/maakedr-logo_512x512.png',
 
   appearance: true,
+  transition: { appearance: 'circle-clip' },
 
   social: [
     { icon: 'qq', link: 'https://qm.qq.com/q/clvWu1RoWI' },
@@ -23,10 +24,7 @@ export default defineThemeConfig({
   ],
   navbarSocialInclude: ['qq', 'github'],
 
-  footer: {
-    message: 'AGPL-3.0 License',
-    copyright: 'Copyright © 2025 APPLe-DF',
-  },
+  footer: false,
 
   locales: genThemeLocales(),
 })

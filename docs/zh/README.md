@@ -12,8 +12,8 @@ config:
       full: true
       hero:
           name: MaaKEDR
-          tagline: 《雪松》小助手
-          text: 基于 MaaFramework 的自动化工具 — 图像技术 + 模拟控制，解放双手
+          tagline: 雪松小助手
+          text: 自动登录、领取奖励、刷取资源。把《雪松》的日常交给 MaaKEDR，留点时间给自己。
           actions:
               - theme: brand
                 text: 下载最新版
@@ -41,27 +41,34 @@ config:
       lang: zh
     - type: features
       title: 功能列表
-      description: 覆盖日常、资源、活动的自动化任务。协议细节见「文档导航」中的协议文档入口。
+      description: 选择任务，查看运行流程和配置选项。
       features:
           - title: 启动游戏
+            link: /zh/protocol/startup.html
             icon: ri:play-circle-line
             details: 启动游戏 → 登录 → 主界面
           - title: 领取奖励
+            link: /zh/protocol/claim-rewards.html
             icon: ri:gift-line
             details: 每日/每周、战令、邮箱、派遣
           - title: 资源刷取
+            link: /zh/protocol/farm-resources.html
             icon: ri:fire-line
             details: 自动战斗循环 + 体力处理
           - title: 剩余体力刷取
+            link: /zh/protocol/farm-resources.html#剩余体力刷取
             icon: ic:outline-fast-forward
             details: 固定清空体力，刷尽剩余体力
           - title: PvP 自动对战
+            link: /zh/protocol/pvp.html
             icon: ri:sword-line
             details: 自动完成竞技场对战
           - title: 活动关卡与商店
+            link: /zh/protocol/event-stage.html
             icon: ri:treasure-map-line
             details: 活动关卡推进 + 活动商店兑换
           - title: 体力信息
+            link: /zh/protocol/stamina-info.html
             icon: ri:heart-pulse-line
             details: 读取主界面体力并提示回满时间
     - type: features

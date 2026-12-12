@@ -7,12 +7,48 @@
    这里让标题在放不下时用省略号收尾：品牌段优先保留，被省略的是排在后面的描述性后缀
    （中文站实测「雪松小助手 MaaKEDR」刚好放得下）。min-width:0 是关键——flex 项默认
    min-width:auto，不会收缩到内容宽度以下，省略号也就永远不会出现。
-   960px 以下标题不是绝对定位，空间不够时会把搜索框推开，不需要处理。 */
-@media (min-width: 960px) {
-    .vp-navbar.has-sidebar .vp-navbar-title .title > span {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+*/
+.vp-navbar .vp-navbar-title .title > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 959px) {
+    .vp-navbar .vp-navbar-title .title {
+        max-width: calc(100vw - 144px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .vp-navbar-title .logo {
+        transition: rotate 0.3s ease;
+    }
+
+    .vp-navbar-title .title:is(:hover, :focus-visible) .logo {
+        rotate: -9deg;
+    }
+
+    .vp-navbar-menu .navbar-menu-link {
+        position: relative;
+    }
+
+    .vp-navbar-menu .navbar-menu-link::after {
+        position: absolute;
+        inset: auto 12px 8px;
+        height: 2px;
+        content: "";
+        background: linear-gradient(90deg, var(--vp-c-brand-2), #a589ed);
+        border-radius: 2px;
+        transform: scaleX(0);
+        transition: transform 0.2s ease;
+    }
+
+    .vp-navbar-menu .navbar-menu-link:is(:hover, :focus-visible, .active)::after {
+        transform: scaleX(1);
+    }
+
+    .vp-nav-screen-menu {
+        animation: cedar-arrive 0.24s ease-out;
     }
 }

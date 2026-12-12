@@ -16,3 +16,236 @@ html[data-theme="dark"] {
     --vp-c-brand-3: #db2777;
     --vp-c-brand-soft: rgb(249 168 212 / 0.24);
 }
+
+.vp-layout .vp-sidebar {
+    background-image: linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--vp-c-brand-2) 6%, transparent),
+        transparent 45%,
+        #9884fa0e
+    );
+}
+
+.vp-sidebar .vp-sidebar-item > .item {
+    border-radius: 9px;
+}
+
+.vp-sidebar .vp-sidebar-item.is-active > .item {
+    background: linear-gradient(100deg, var(--vp-c-brand-soft), #a589ed12);
+}
+
+.vp-sidebar .vp-sidebar-item.is-active > .item > .indicator,
+.vp-doc-aside-outline .content .outline-marker {
+    background: linear-gradient(var(--vp-c-brand-2), #a589ed);
+    border-radius: 4px;
+}
+
+.vp-doc-aside-outline .content .outline-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+    padding-block: 5px;
+}
+
+.vp-doc-container .plume-content h1:first-of-type::after {
+    display: block;
+    width: 64px;
+    height: 4px;
+    margin-top: 14px;
+    content: "";
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--vp-c-brand-2), #a589ed);
+}
+
+.vp-doc-container .plume-content h2 {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 2em;
+    line-height: 1.45;
+}
+
+.vp-doc-container .plume-content h2::before {
+    display: inline-block;
+    width: 5px;
+    height: 0.96em;
+    border-radius: 6px;
+    margin-right: 0.5em;
+    vertical-align: -0.06em;
+    content: "";
+    background: linear-gradient(var(--vp-c-brand-2), #a589ed);
+}
+
+.vp-doc-container .plume-content :is(p, li) {
+    line-height: 1.9;
+}
+
+.vp-doc-container .plume-content th {
+    background: var(--vp-c-brand-soft);
+}
+
+.vp-doc-container .plume-content :is(div[class*="language-"], .hint-container, .custom-block) {
+    border-radius: 14px;
+}
+
+.vp-doc-container .plume-content .hint-container {
+    border-inline-start: 3px solid var(--hint-accent, #9785dd);
+}
+
+.plume-content .hint-container.tip {
+    --hint-accent: #3fb894;
+}
+
+.plume-content .hint-container.info {
+    --hint-accent: #669de3;
+}
+
+.plume-content .hint-container.warning {
+    --hint-accent: #e7a440;
+}
+
+.plume-content .hint-container.danger {
+    --hint-accent: #e56e77;
+}
+
+.vp-doc-container .plume-content > div[data-highlighter="shiki"] {
+    border: 1px solid var(--vp-c-divider);
+    box-shadow: 0 6px 22px #5130610a;
+    --code-bar-height: 34px;
+    padding-top: var(--code-bar-height);
+    background-image:
+        radial-gradient(circle, #ef879a 3px, transparent 4px), radial-gradient(circle, #eaba72 3px, transparent 4px),
+        radial-gradient(circle, #64bd9e 3px, transparent 4px), linear-gradient(110deg, #ed649417, #a589ed17);
+    background-size:
+        10px 10px,
+        10px 10px,
+        10px 10px,
+        100% var(--code-bar-height);
+    background-repeat: no-repeat;
+    background-position:
+        14px 12px,
+        29px 12px,
+        44px 12px,
+        0 0;
+}
+
+.vp-doc-container .plume-content > div[data-highlighter="shiki"].line-numbers-mode .line-numbers {
+    top: var(--code-bar-height);
+    min-height: calc(100% - var(--code-bar-height));
+}
+
+.vp-doc-container .plume-content > p > img:not([width]) {
+    border-radius: 12px;
+    box-shadow:
+        0 0 0 1px var(--vp-c-divider),
+        0 8px 24px #5130610e;
+}
+
+.vp-doc-footer .pager .pager-link {
+    border-radius: 14px;
+    background: linear-gradient(125deg, #ed649409, #a589ed10);
+}
+
+.vp-layout .vp-not-found {
+    background: radial-gradient(ellipse at top, var(--vp-c-brand-soft), transparent 65%);
+}
+
+.vp-not-found .code::before {
+    display: block;
+    width: 124px;
+    height: 124px;
+    margin: 0 auto 22px;
+    content: "";
+    background: url("/images/maakedr-logo_512x512.png") center / contain no-repeat;
+}
+
+@keyframes cedar-arrive {
+    from {
+        opacity: 0.45;
+        translate: 0 8px;
+    }
+}
+
+@keyframes cedar-highlight {
+    from {
+        box-shadow: 0 0 0 5px var(--vp-c-brand-soft);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .vp-doc-container .plume-content {
+        animation: cedar-arrive 0.25s ease-out;
+    }
+
+    .vp-doc-container .plume-content :is(h2, h3):target {
+        animation: cedar-highlight 1.15s ease-out;
+    }
+
+    .vp-doc-container .plume-content :is(p, li) a:not(.header-anchor) {
+        background-image: linear-gradient(var(--vp-c-brand-soft), var(--vp-c-brand-soft));
+        background-repeat: no-repeat;
+        background-position: left bottom;
+        background-size: 0 35%;
+        transition:
+            background-size 0.2s ease,
+            color var(--vp-t-color);
+    }
+
+    .vp-doc-container .plume-content :is(p, li) a:is(:hover, :focus-visible) {
+        background-size: 100% 35%;
+    }
+
+    .vp-doc-container .plume-content tbody tr {
+        transition: background-color 0.16s ease;
+    }
+
+    .vp-doc-container .plume-content tbody tr:hover {
+        background-color: var(--vp-c-brand-soft);
+    }
+
+    .vp-sidebar-item .item > .link,
+    .vp-doc-container .outline-link,
+    .vp-doc-footer .pager-link {
+        transition:
+            translate 0.18s ease,
+            color var(--vp-t-color),
+            border-color var(--vp-t-color);
+    }
+
+    :is(.vp-sidebar-item .item > .link, .vp-doc-container .outline-link, .vp-doc-footer .next):is(
+        :hover,
+        :focus-visible
+    ) {
+        translate: 3px 0;
+    }
+
+    .vp-doc-footer .prev:is(:hover, :focus-visible) {
+        translate: -3px 0;
+    }
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        body:has(.vp-doc-container)::after {
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 120;
+            height: 2px;
+            content: "";
+            pointer-events: none;
+            background: linear-gradient(90deg, var(--vp-c-brand-2), #a589ed);
+            transform-origin: left;
+            transform: scaleX(0);
+            animation: cedar-reading 1s linear both;
+            animation-timeline: scroll(root);
+        }
+    }
+
+    @keyframes cedar-reading {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+}
