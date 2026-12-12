@@ -16,6 +16,7 @@ export default defineThemeConfig({
   logo: '/images/maakedr-logo_512x512.png',
 
   appearance: true,
+  transition: { appearance: 'circle-clip' },
 
   social: [
     { icon: 'qq', link: 'https://qm.qq.com/q/clvWu1RoWI' },

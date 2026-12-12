@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {usePageData} from "vuepress/client";
+import ReadingTools from "./ReadingTools.vue";
 
 const page = usePageData();
 const focused = ref(false);
@@ -14,7 +15,11 @@ function exit() {
 }
 
 function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector('[role="dialog"], dialog[open]')) {
+    if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector('[role="dialog"], dialog[open], .reading-panel:popover-open')
+    ) {
         exit();
     }
 }
@@ -25,34 +30,48 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-    <button class="reading-mode" :aria-pressed="focused" :title="label" :aria-label="label" @click="focused = !focused">
-        <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            aria-hidden="true">
-            <path v-if="focused" d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5" />
-            <path v-else d="M8 3H3v5m18 0V3h-5M3 16v5h5m8 0h5v-5" />
-            <path d="M9 10h6m-6 4h6" />
-        </svg>
-    </button>
+    <div class="reading-tools">
+        <button
+            class="reading-mode"
+            :aria-pressed="focused"
+            :title="label"
+            :aria-label="label"
+            @click="focused = !focused">
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                aria-hidden="true">
+                <path v-if="focused" d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5" />
+                <path v-else d="M8 3H3v5m18 0V3h-5M3 16v5h5m8 0h5v-5" />
+                <path d="M9 10h6m-6 4h6" />
+            </svg>
+        </button>
+        <ReadingTools :key="page.path" :english="page.path.startsWith('/en/')" />
+    </div>
 </template>
 
 <style>
-.reading-mode {
+.reading-tools {
     display: none;
 }
 
-@media screen and (min-width: 768px) {
-    body:has(.vp-doc-container .plume-content) .reading-mode {
+@media screen {
+    body:has(.vp-doc-container .plume-content) .reading-tools {
         position: fixed;
         top: calc(var(--vp-nav-height, 64px) + 56px);
         right: 12px;
         z-index: 15;
+        display: flex;
+        gap: 4px;
+        flex-direction: column;
+    }
+
+    .reading-tools > button {
         display: grid;
         width: 36px;
         height: 36px;
@@ -64,7 +83,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
         cursor: pointer;
     }
 
-    body .reading-mode:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    .reading-tools > button:is(:hover, :focus-visible, [aria-pressed="true"]) {
         color: var(--vp-c-brand-1);
         border-color: currentColor;
     }
@@ -88,6 +107,23 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
         & .plume-content p {
             line-height: 1.95;
         }
+    }
+}
+
+@media screen and (max-width: 959px) {
+    body:has(.vp-doc-container .plume-content) .reading-tools {
+        top: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        right: 50%;
+        transform: translateX(50%);
+        flex-direction: row;
+    }
+    .reading-tools > button {
+        width: 44px;
+        height: 44px;
+    }
+    .vp-doc-container {
+        padding-bottom: 80px;
     }
 }
 </style>
