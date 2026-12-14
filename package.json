@@ -12,7 +12,7 @@
         "katex": "0.19.1",
         "prettier": "3.10.2",
         "prettier-plugin-multiline-arrays": "4.1.11",
-        "sass": "^1.108.2",
+        "sass": "^1.109.0",
         "sass-embedded": "^1.108.2",
         "typescript": "^5.9.3",
         "vue": "^3.5.47",
