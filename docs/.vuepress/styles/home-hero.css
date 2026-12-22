@@ -87,6 +87,9 @@ html .vp-layout .vp-home .layout:nth-child(n) {
     inset: 0;
     z-index: 0;
     content: "";
+    /* 整幅装饰层盖在静态内容上面，现在靠 .hero-container 是 positioned 才没吃掉点击；
+       装饰层不该接收指针事件，显式关掉，免得层叠关系一变按钮就点不到。 */
+    pointer-events: none;
     background:
         url("/images/cosmos-sky.svg") center top / cover no-repeat,
         var(--kedr-hero-scrim),
