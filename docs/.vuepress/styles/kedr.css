@@ -1,0 +1,370 @@
+/* 全站换肤（首页 hero 之外的部分）：画布背景、导航、侧栏、正文、代码、表格、提示框、页脚。
+   气质对齐《雪松》官网内容区：磨砂浅灰画布 + 幽灵线稿 + 软深灰正文，霓虹黄只留给小面积强调。 */
+
+html:root {
+    --vp-font-family-base:
+        "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui,
+        -apple-system, "Segoe UI", sans-serif;
+    --vp-font-family-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --kedr-canvas: url("/images/kedr-paper-canvas.jpg");
+}
+
+html {
+    background-color: var(--vp-c-bg);
+    scrollbar-color: var(--kedr-steel) var(--kedr-panel);
+}
+
+body {
+    background-color: transparent;
+}
+
+/* 画布固定在视口上，内容滚过去时它不动。官网是每个分区各铺一张底图，
+   文档站页面长、滚动多，一张固定画布就能让整页都有那层磨砂质感而不会跟着内容抖。 */
+body::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+    background:
+        linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.52)),
+        var(--kedr-canvas) center / cover no-repeat;
+}
+
+/* 深色模式没有单独的深色画布，把浅色那张反相压暗：线稿变成暗底上的浅灰幽灵图。
+   原图偏冷（均值 224/227/231），直接反相会得到一层橄榄黄，先去色再反相才是中性深灰。 */
+html[data-theme="dark"] body::before {
+    background: var(--kedr-canvas) center / cover no-repeat;
+    filter: grayscale(1) invert(1) brightness(0.6) contrast(0.92);
+}
+
+/* 导航栏：官网顶栏是 #222 底 + 白字 + 霓虹黄高亮，浅色页面下也保持深色，
+   所以把文字/背景 token 在导航范围内整体重定向，不跟着页面明暗走。 */
+.vp-navbar,
+.vp-nav-screen {
+    --vp-nav-bg-color: var(--kedr-panel);
+    --vp-nav-screen-bg-color: var(--kedr-panel);
+    --vp-c-bg: var(--kedr-panel);
+    --vp-c-bg-alt: var(--kedr-panel);
+    --vp-c-bg-soft: #2b2b2f;
+    --vp-c-bg-elv: #2b2b2f;
+    --vp-c-text-1: #fff;
+    --vp-c-text-2: rgb(255 255 255 / 0.74);
+    --vp-c-text-3: rgb(255 255 255 / 0.52);
+    --vp-c-brand-1: var(--kedr-neon);
+    --vp-c-brand-2: var(--kedr-neon);
+    --vp-c-brand-soft: rgb(251 255 0 / 0.16);
+    --vp-c-divider: rgb(255 255 255 / 0.12);
+    --vp-c-border: rgb(255 255 255 / 0.2);
+    --search-bg-color: rgb(255 255 255 / 0.08);
+    --search-text-color: rgb(255 255 255 / 0.74);
+    --search-item-text-color: #fff;
+    --search-item-focus-bg-color: rgb(255 255 255 / 0.1);
+    --search-accent-color: var(--kedr-neon);
+    /* 搜索框那枚 Ctrl / ⌘ 徽标用的是这个变量，主题没给值，文字会掉回页面正文的软深灰 */
+    --mini-search-muted-color: rgb(255 255 255 / 0.78);
+}
+
+.vp-navbar {
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+/* 搜索框：主题把它的底色指向 --vp-c-bg-alt，而我把导航范围内的背景 token 整体重定向成了面板色，
+   于是框底跟导航融成一片；图标和 Ctrl K 徽标又继承的是页面正文的软深灰，在 #222 上几乎看不见。
+   框底比导航亮一档 + 一圈细亮边，图标和徽标提到白，hover 翻霓虹黄描边。 */
+@media (min-width: 768px) {
+    .vp-navbar .mini-search-button {
+        background-color: rgb(255 255 255 / 0.1);
+        border-color: rgb(255 255 255 / 0.16);
+    }
+
+    .vp-navbar .mini-search-button:hover {
+        background-color: rgb(255 255 255 / 0.16);
+        border-color: var(--kedr-neon);
+    }
+}
+
+.vp-navbar .mini-search-button :is(.mini-search-search-icon, .mini-search-button-key) {
+    color: rgb(255 255 255 / 0.86);
+}
+
+.vp-navbar .mini-search-button .mini-search-button-key {
+    border-color: rgb(255 255 255 / 0.3);
+}
+
+.vp-navbar .mini-search-button .mini-search-button-key:first-child::after {
+    color: var(--mini-search-muted-color);
+}
+
+/* 主题只把导航底色画在 .content-body 上，而它被 .content 的左右内边距夹在布局宽度里：
+   宽屏（≥1440px）下左右两端会漏出页面底色，深色导航条就断成一段。
+   这里补在 .vp-navbar 自身上铺满视口；首页停在顶部时保持透明，让 hero 顶到最上面。 */
+html body .vp-navbar:not(.home.top) {
+    background-color: var(--vp-nav-bg-color);
+}
+
+.vp-navbar .navbar-menu-link {
+    font-weight: 700;
+}
+
+.vp-navbar .navbar-menu-link.active {
+    color: var(--kedr-neon);
+}
+
+/* 桌面端侧栏从页面顶端开始铺底，会把导航栏左段盖成侧栏底色，站名白字直接消失。
+   侧栏顶部那层同高的 curtain 才是真正压在导航下面的元素，把它换成导航同色即可。 */
+@media (min-width: 960px) {
+    html .vp-sidebar .curtain {
+        background-color: var(--kedr-panel);
+    }
+}
+
+/* 侧栏：磨砂只给移动端抽屉用（抽屉盖在正文上，必须糊一层才读得清）。 */
+html .vp-sidebar {
+    --vp-sidebar-bg-color: rgb(255 255 255 / 0.52);
+
+    backdrop-filter: blur(10px);
+}
+
+html[data-theme="dark"] .vp-sidebar {
+    --vp-sidebar-bg-color: rgb(20 20 23 / 0.5);
+}
+
+/* 桌面端侧栏是固定在左边的独立滚动区，底下只有那张固定画布：
+   再叠一层白 + 模糊会把画布的扫描线和线稿糊成一片平灰，左边看起来就"没有图"，
+   和右边有画布的内容区对不上。所以桌面端透明底、不模糊，让同一张画布原样透出来。 */
+@media (min-width: 960px) {
+    html .vp-sidebar,
+    html[data-theme="dark"] .vp-sidebar {
+        --vp-sidebar-bg-color: transparent;
+
+        backdrop-filter: none;
+    }
+}
+
+/* 当前项：细黄条 + 加粗软深灰。主题的 scoped 规则带属性选择器，权重比看上去高一截，
+   这里重复一次类名才压得住。 */
+html .vp-sidebar .vp-sidebar-item.is-active > .item > .indicator.indicator {
+    width: 2px;
+    background-color: var(--kedr-neon);
+}
+
+html .vp-sidebar .vp-sidebar-item.is-active > .item .link > .text.text {
+    font-weight: 700;
+    color: var(--vp-c-text-1);
+}
+
+/* 大纲：指示条用钢灰，当前项加粗。 */
+html .vp-doc-aside-outline .outline-marker {
+    background-color: var(--kedr-mist);
+}
+
+html .vp-doc-aside-outline .outline-link.active {
+    font-weight: 700;
+    color: var(--vp-c-text-1);
+}
+
+/* 大纲底部那层 curtain 是往 --vp-c-bg（纯色）渐隐的，而页面底色现在是一张有纹理的画布，
+   这 32px 就会在右下角糊成一块和周围对不上的纯色补丁。让它渐隐到透明，条目由容器自己裁掉。 */
+html .aside-curtain.aside-curtain {
+    --vp-aside-curtain-bg: transparent;
+}
+
+/* ── 悬停动效统一：悬停 = 字变霓虹黄 ────────────────────────────────────────
+   主题的 hover 全部指向 --vp-c-brand-1：深色下它是霓虹黄，浅色下我把它设成了正文软深灰，
+   于是浅色下 hover 几乎看不出反应（侧栏文字最明显）。
+   浅色下黄字压在浅灰画布上对比度只有 1.05:1，直接变色等于字消失，所以浅色给黄字加一圈黑色硬描边
+   （四向 1px text-shadow；SVG 图标用同方向的 drop-shadow）；深色是黄字压在深底上，不需要描边。
+   主题的 scoped 规则带属性选择器，权重要压过它们得重复一次类名。 */
+html
+    :is(
+        .vp-sidebar .vp-sidebar-item.is-link > .item > .link:hover .text.text,
+        .vp-doc-aside-outline .outline-link.outline-link:hover,
+        .vp-breadcrumb .breadcrumb.breadcrumb:hover,
+        .edit-link-button.edit-link-button:hover
+    ) {
+    color: var(--kedr-hover-text);
+    text-shadow: var(--kedr-hover-stroke);
+}
+
+/* 侧栏图标跟着文字走（图标是 SVG，text-shadow 管不到，用 filter 描边） */
+html .vp-sidebar .vp-sidebar-item.is-link > .item:hover .vp-icon.vp-icon {
+    color: var(--kedr-hover-text);
+    filter: var(--kedr-hover-stroke-filter);
+}
+
+/* 翻页卡 hover 的描边：浅色原来也是软深灰，统一成霓虹黄 */
+html .pager-link.pager-link:hover {
+    border-color: var(--kedr-neon);
+}
+
+/* 提示框里的链接、链接里的行内代码，主题各自有一套 hover 颜色（浅色下几乎没反应），收进同一套 */
+html .vp-doc :is(.hint-container a:hover, a:hover > code) {
+    color: var(--kedr-hover-text);
+    text-shadow: var(--kedr-hover-stroke);
+}
+
+/* 正文标题 */
+.vp-doc h1 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.vp-doc h2,
+.vp-doc h3 {
+    font-weight: 700;
+}
+
+/* 标题比正文深一档（深色下更亮一档），和正文 / 次要 / 三级拉成四档灰阶。
+   主题的 .vp-doc h1..h6 权重和这条一样，带 html 才稳得住。 */
+html .vp-doc :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--kedr-heading);
+}
+
+/* h2 上方那条分隔线改成两端渐隐的细线，官网正文标题下就是这种 border-image 写法。 */
+.vp-doc h2 {
+    border-top: 1px solid;
+    border-image: linear-gradient(90deg, transparent, var(--vp-c-divider) 6%, var(--vp-c-divider) 94%, transparent) 1;
+}
+
+/* 链接：软深灰 + 浅灰细下划线，hover 时下划线换成霓虹黄。带图链接不参与。 */
+html .vp-doc a {
+    color: var(--vp-c-text-1);
+    text-decoration-color: var(--kedr-mist);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+html .vp-doc :not(h1, h2, h3, h4, h5, h6) a:not(:has(img)):hover {
+    color: var(--kedr-hover-text);
+    text-shadow: var(--kedr-hover-stroke);
+    text-decoration-color: var(--kedr-neon);
+    text-decoration-thickness: 2px;
+}
+
+/* 行内代码 */
+.vp-doc :not(pre, h1, h2, h3, h4, h5, h6) > code {
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-weight: 500;
+}
+
+/* 代码块：浅色下是浅灰面板 + 细边 + 一层很淡的投影，和卡片同一套质感。 */
+.vp-doc div[class*="language-"] {
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 2px;
+    box-shadow: 0 12px 30px -22px rgb(0 0 0 / 0.35);
+}
+
+html[data-theme="dark"] .vp-doc div[class*="language-"] {
+    border-color: rgb(255 255 255 / 0.08);
+}
+
+/* 提示框：左侧一道细色条，底色是浅灰面板 —— 卡片是白的，提示框/引用这类"内嵌"面要低一档。 */
+.vp-doc .hint-container {
+    --vp-hint-container-border: var(--vp-c-divider);
+
+    border-left: 3px solid var(--kedr-steel);
+    border-radius: 2px;
+    background-color: rgb(241 242 245 / 0.72);
+}
+
+html[data-theme="dark"] .vp-doc .hint-container {
+    background-color: rgb(255 255 255 / 0.06);
+}
+
+.vp-doc .hint-container.tip {
+    border-left-color: var(--kedr-neon);
+}
+
+.vp-doc .hint-container.warning,
+.vp-doc .hint-container.caution,
+.vp-doc .hint-container.danger {
+    border-left-color: var(--kedr-vermilion);
+}
+
+/* 表格：表头浅灰底，去掉斑马纹，靠细线分栏。 */
+.vp-doc th {
+    color: var(--vp-c-text-1);
+    background-color: rgb(0 0 0 / 0.05);
+}
+
+html[data-theme="dark"] .vp-doc th {
+    background-color: rgb(255 255 255 / 0.07);
+}
+
+.vp-doc tr:nth-child(2n) {
+    background-color: transparent;
+}
+
+.vp-doc blockquote {
+    padding: 8px 16px;
+    background-color: rgb(241 242 245 / 0.72);
+    border-left: 3px solid var(--kedr-mist);
+}
+
+html[data-theme="dark"] .vp-doc blockquote {
+    background-color: rgb(255 255 255 / 0.06);
+}
+
+/* 页脚：官网是 #222 底 + #ccc 字。 */
+.vp-footer {
+    color: #ccc;
+    background-color: var(--kedr-panel);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.vp-footer .message,
+.vp-footer .copyright {
+    color: #a3a0a0;
+}
+
+.vp-footer a {
+    font-weight: 800;
+    color: #ccc;
+}
+
+.vp-footer a:hover {
+    color: #fff;
+}
+
+/* 通用按钮：硬边，和卡片的 2px 圆角保持一致。 */
+.vp-button {
+    border-radius: 2px;
+    font-weight: 600;
+}
+
+/* ── 深浅切换：从点击处展开的圆形擦除 ──────────────────────────────────────
+   client.ts 覆盖了主题注入的 toggle-appearance：它备好 --cedar-origin / --cedar-radius 和
+   .cedar-switching，却没有任何样式消费它们；而主题又把 ::view-transition-*(root) 的 animation
+   用 !important 关掉了（主题自己走 WAAPI，那条注入被我们覆盖后就不跑了），所以切换一直是硬切。
+   这里用权重更高的 !important 把动画接回来，方向沿用主题的约定：
+   变深时压在上面的旧（浅色）快照往点击点收拢，变浅时新的浅色快照从点击点铺开。
+   缓动不用 ease-in：收尾还在全速，圆会"撞停"，换成标准曲线让两端都减速。 */
+html.cedar-switching[data-theme="dark"]::view-transition-old(root) {
+    animation: kedr-clip-out 560ms cubic-bezier(0.4, 0, 0.2, 1) both !important;
+}
+
+html.cedar-switching:not([data-theme="dark"])::view-transition-new(root) {
+    animation: kedr-clip-in 560ms cubic-bezier(0.4, 0, 0.2, 1) both !important;
+}
+
+@keyframes kedr-clip-out {
+    from {
+        clip-path: circle(var(--cedar-radius) at var(--cedar-origin));
+    }
+
+    to {
+        clip-path: circle(0 at var(--cedar-origin));
+    }
+}
+
+@keyframes kedr-clip-in {
+    from {
+        clip-path: circle(0 at var(--cedar-origin));
+    }
+
+    to {
+        clip-path: circle(var(--cedar-radius) at var(--cedar-origin));
+    }
+}

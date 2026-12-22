@@ -8,6 +8,7 @@ import HomePointerField from './components/HomePointerField.vue'
 import HomeStats from './components/HomeStats.vue'
 import ReadingMode from './components/ReadingMode.vue'
 import './styles/palette.css'
+import './styles/kedr.css'
 import './styles/navbar.css'
 import './styles/home-hero.css'
 

@@ -1,243 +1,419 @@
+/* 首页：hero 是张氛围海报（官网那种拼贴感 —— 夜空插画 + 白色圆盘 + 轨道刻度，文字压在暗部，
+   底边渐隐进画布）；hero 以下回到官网内容区那套 —— 磨砂画布 + 白卡细边 + 多向柔影 + 发丝线，
+   黄色只留在编号小方块、按钮和图标 hover 上。黑色大色块在浅色画布上太压。 */
+
 .vp-home {
-    --rose: #c32462;
-    --iris: #694ed2;
-    --ink: #30263e;
-    --line: color-mix(in srgb, var(--iris) 16%, transparent);
-    --paper: color-mix(in srgb, var(--vp-c-bg) 86%, transparent);
-    --vp-home-glass-bg: var(--paper);
-    --vp-home-glass-btn: color-mix(in srgb, var(--vp-c-bg) 75%, transparent);
-    --vp-home-glass-btn-hover: var(--vp-c-brand-soft);
-    --vp-home-glass-edge: var(--line);
-    --vp-home-glass-spec: inset 0 1px #ffffff24;
-    --vp-home-glass-blur: blur(8px);
-    --blush: #ff86b535;
-    --lavender: #a58bff2b;
+    --kedr-card: #fff;
+    --kedr-card-line: #e2e2e5;
+    /* 官网卡片的多向柔影：四个偏移阴影 + 一个落影，数值照抄官网 News 卡片 */
+    --kedr-card-shadow:
+        5px 5px 15px rgb(0 0 0 / 0.12), -5px 5px 15px rgb(0 0 0 / 0.12), 5px -5px 15px rgb(0 0 0 / 0.12),
+        -5px -5px 15px rgb(0 0 0 / 0.06), 0 15px 25px rgb(0 0 0 / 0.16);
+    /* 卡片材质：铆接的星图面板 —— 拉丝底纹 + 坐标网格 + 冲压高光 + 内嵌图框 + 四角铆钉 */
+    --kedr-plate: #fbfbfc;
+    --kedr-plate-brush: rgb(0 0 0 / 0.02);
+    --kedr-plate-grid: rgb(0 0 0 / 0.05);
+    --kedr-plate-frame: rgb(0 0 0 / 0.08);
+    --kedr-plate-rivet: rgb(0 0 0 / 0.24);
+    --kedr-plate-bg:
+        repeating-linear-gradient(180deg, transparent 0 3px, var(--kedr-plate-brush) 3px 4px),
+        linear-gradient(var(--kedr-plate-grid) 1px, transparent 1px) 0 0 / 100% 20px,
+        linear-gradient(90deg, var(--kedr-plate-grid) 1px, transparent 1px) 0 0 / 20px 100%, var(--kedr-plate);
+    --kedr-plate-bevel: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(0 0 0 / 0.07);
+    /* 按钮材质：冲压搪瓷键 —— 顶部一道釉光 + 内高光 + 底部 2px 厚度 + 一圈内描边 */
+    --kedr-key-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0) 62%);
+    --kedr-key-bevel:
+        inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 -2px 0 rgb(0 0 0 / 0.12), inset 0 0 0 1px rgb(0 0 0 / 0.07);
+    --kedr-key-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 62%);
+    --kedr-key-bevel-hero: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.35);
+    /* 标签胶囊是"压"进面板里的，跟凸起的按钮正好相反 */
+    --kedr-chip-press: inset 0 1px 0 rgb(0 0 0 / 0.07), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+    --vp-home-glass-bg: var(--kedr-card);
+    --vp-home-glass-btn: rgb(240 241 244 / 0.92);
+    --vp-home-glass-btn-hover: rgb(246 247 249 / 0.98);
+    --vp-home-glass-edge: var(--kedr-card-line);
+    --vp-home-glass-spec: none;
+    --vp-home-glass-blur: none;
+
     position: relative;
     isolation: isolate;
-    background-color: var(--vp-c-bg);
+    background-color: transparent;
+    counter-reset: kedr-section;
+}
+
+html[data-theme="dark"] .vp-home {
+    --kedr-card: #1b1b1f;
+    --kedr-card-line: #2a2a30;
+    --kedr-card-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.8), 0 1px 2px rgb(0 0 0 / 0.3);
+    --kedr-plate: #1c1c20;
+    --kedr-plate-brush: rgb(255 255 255 / 0.015);
+    --kedr-plate-grid: rgb(255 255 255 / 0.045);
+    --kedr-plate-frame: rgb(255 255 255 / 0.09);
+    --kedr-plate-rivet: rgb(255 255 255 / 0.26);
+    --kedr-plate-bevel: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(0 0 0 / 0.5);
+    --kedr-key-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 62%);
+    --kedr-key-bevel:
+        inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    --kedr-key-gloss-hero: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 62%);
+    --kedr-key-bevel-hero: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 rgb(0 0 0 / 0.4);
+    --kedr-chip-press: inset 0 1px 0 rgb(0 0 0 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.08);
+    --vp-home-glass-btn: rgb(255 255 255 / 0.08);
+    --vp-home-glass-btn-hover: rgb(255 255 255 / 0.12);
 }
 
 html .vp-layout .vp-home .layout:nth-child(n) {
     background-color: transparent;
 }
 
-.vp-home::before,
-.vp-home::after {
+/* hero：整屏高，停在顶部时刚好占满视口 —— 之前 min-height 封顶 880px，
+   1080 高的屏上底下会漏出下一块内容。内容用 flex + margin:auto 垂直居中。 */
+.vp-home .vp-home-hero.full {
+    /* 窄屏内容居中后正好压在雪原上，白字读不出来，窄屏媒体查询里换成一层压暗渐变。 */
+    --kedr-hero-scrim: linear-gradient(transparent, transparent);
+
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(var(--vp-nav-height) + 64px) 6vw 64px;
+    overflow: clip;
+}
+
+/* hero 是张氛围海报：整幅插画铺满，底边渐隐进画布（官网 hero 也是这么化进浅灰的）。
+   夜空层（cosmos-sky.svg）叠在最上面：线条全在 hero 上半的夜空里，下半截是雪原，白线看不见。
+   贴顶对齐：cover 会在上下各裁一半，星座就躲到导航栏后面去了。 */
+.vp-home .vp-home-hero.full::before {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     content: "";
-    pointer-events: none;
-    mask-image: linear-gradient(transparent, black 130px, black calc(100% - 300px), transparent);
-}
-
-.vp-home::before {
     background:
-        radial-gradient(ellipse 68% 680px at 84% 290px, var(--blush), transparent),
-        radial-gradient(ellipse 64% 820px at 4% 600px, var(--lavender), transparent),
-        radial-gradient(ellipse 60% 24% at 100% 36%, var(--lavender), transparent),
-        radial-gradient(ellipse 68% 25% at 0% 53%, var(--blush), transparent),
-        radial-gradient(ellipse 64% 26% at 96% 76%, var(--blush), transparent),
-        radial-gradient(ellipse 70% 24% at 14% 90%, var(--lavender), transparent),
-        linear-gradient(165deg, #ff91b908, #9681ff0b 48%, #ff91b908);
+        url("/images/cosmos-sky.svg") center top / cover no-repeat,
+        var(--kedr-hero-scrim),
+        radial-gradient(ellipse 62% 76% at 24% 40%, rgb(5 5 7 / 0.74), transparent 74%),
+        url("/images/kedr-hero-snowfield.jpg") center bottom / cover no-repeat,
+        var(--kedr-space);
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 140px);
+    mask-image: linear-gradient(to top, transparent 0, #000 140px);
 }
 
-.vp-home::after {
+/* 深色下雪原是整块亮面，压一层渐暗才不至于在黑页面上刺眼；浅色不需要。 */
+html[data-theme="dark"] .vp-home .vp-home-hero.full::before {
     background:
-        radial-gradient(
-            ellipse 58% 740px at -32% 840px,
-            transparent calc(100% - 1px),
-            var(--line),
-            transparent calc(100% + 1px)
-        ),
-        radial-gradient(
-            ellipse 55% 680px at 128% 64%,
-            transparent calc(100% - 1px),
-            var(--line),
-            transparent calc(100% + 1px)
-        ),
-        radial-gradient(var(--line) 1px, transparent 1.3px) center top / 21px 21px;
-    mask-image:
-        linear-gradient(to right, black, #0002 38%, #0002 62%, black),
-        linear-gradient(transparent, black 160px, black calc(100% - 330px), transparent);
-    mask-composite: intersect;
-}
-
-html[data-theme="dark"] .vp-home {
-    --rose: #ff95bf;
-    --iris: #bca9ff;
-    --ink: #fff1f7;
-    --blush: #fa689e2b;
-    --lavender: #9b80ff24;
-}
-
-.vp-home .vp-home-hero.full {
-    height: auto;
-    overflow: clip;
-    padding: calc(var(--vp-nav-height) + 68px) 6vw 72px;
+        url("/images/cosmos-sky.svg") center top / cover no-repeat,
+        var(--kedr-hero-scrim),
+        linear-gradient(180deg, transparent 45%, rgb(20 20 23 / 0.88) 96%),
+        radial-gradient(ellipse 62% 76% at 24% 40%, rgb(5 5 7 / 0.74), transparent 74%),
+        url("/images/kedr-hero-snowfield.jpg") center bottom / cover no-repeat,
+        var(--kedr-space);
 }
 
 .vp-home .vp-home-hero.full .hero-container {
     display: grid;
-    grid-template-columns: 55% 45%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    align-items: center;
     max-width: 1120px;
+    height: auto;
     margin: auto;
 }
 
 .vp-home .vp-home-hero.full .hero-container .hero-content {
     grid-area: 1 / 1;
     width: 100%;
+    max-width: none;
     padding: 0;
     margin: 0;
     text-align: left;
 }
 
-.hero-content::before {
-    display: inline-block;
-    content: "✦   POWERED BY MAAFRAMEWORK";
-    font: 700 12px/1.6 monospace;
-    letter-spacing: 0.13em;
-    color: var(--rose);
+/* 小标签：官网顶栏那种"等宽小字 + 角落括号"的说明行，不做色块。 */
+.vp-home .hero-content::before {
+    display: block;
+    margin-bottom: 18px;
+    font: 700 12px/1.6 var(--vp-font-family-mono);
+    letter-spacing: 0.2em;
+    color: rgb(255 255 255 / 0.72);
+    content: "POWERED BY MAAFRAMEWORK";
 }
 
+/* 标题当图像用：字号往死里放，跟下面的小字拉开一个数量级。
+   官网的大标题是细体，900 压得太狠，降一档。
+   主题给 .hero-name 用了 background-clip: text + transparent fill，
+   纯色标题必须把这两个都盖掉，否则字是空的。 */
 .vp-home .hero-content .hero-name {
-    margin: 14px 0;
-    font-size: clamp(62px, 7.5vw, 104px);
-    line-height: 1.08;
-    letter-spacing: -0.055em;
-    background-image: linear-gradient(110deg, var(--ink) 12%, var(--rose) 55%, var(--iris));
+    margin: 0 0 14px;
+    font-size: clamp(56px, 7.8vw, 136px);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    color: #fff;
+    background: none;
+    -webkit-text-fill-color: #fff;
 }
 
+/* 副标题：白字压在夜空上，不做色块 —— 官网 hero 里的字都是直接压在插画上的。 */
 .vp-home .hero-content .hero-tagline {
-    margin: 0;
-    font-size: clamp(25px, 3vw, 38px);
-    color: var(--ink);
+    margin: 0 0 18px;
+    font-size: clamp(22px, 2.4vw, 32px);
+    font-weight: 700;
+    line-height: 1.3;
+    color: rgb(255 255 255 / 0.94);
 }
 
 .vp-home .hero-content .hero-text {
-    max-width: 27em;
+    max-width: 30em;
+    margin: 0 0 34px;
     font-size: 17px;
     line-height: 1.85;
-    color: var(--vp-c-text-2);
+    color: rgb(255 255 255 / 0.78);
     text-wrap: pretty;
 }
 
 .vp-home .hero-content :is(.actions, .action) {
     gap: 12px;
     justify-content: start;
+    margin: 0;
 }
 
+/* 按钮抄官网 hero 的下载胶囊：次要按钮是深色半透明底 + 细亮边，主按钮是霓虹黄底黑字。
+   都是胶囊形，不再是硬边色块 —— 窄屏按钮压在雪原上时，半透明底会把雪吃进去，
+   所以底色给到 0.72，勉强保得住白字。
+   立体感跟内容区的键同一套：深色键是胶木键帽，顶部一道釉光 + 底部 2px 厚度。 */
 .vp-home .hero-content .vp-button {
-    padding: 0 18px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    padding: 0 24px;
     margin: 0;
-    line-height: 46px;
-    color: var(--ink);
-    background: var(--paper);
-    box-shadow: 0 5px 16px #522a7d0a;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 44px;
+    color: #fff;
+    background: rgb(5 5 7 / 0.72);
+    background-image: var(--kedr-key-gloss-hero);
+    border: 1px solid rgb(255 255 255 / 0.34);
+    border-radius: 999px;
+    box-shadow: var(--kedr-key-bevel-hero);
+    backdrop-filter: blur(6px);
+}
+
+/* 次要按钮 hover：底压实、边提亮 —— 夜空上翻黄太抢。 */
+.vp-home .hero-content .vp-button:hover {
+    color: #fff;
+    background: rgb(5 5 7 / 0.92);
+    background-image: var(--kedr-key-gloss-hero);
+    border-color: rgb(255 255 255 / 0.72);
+}
+
+/* 主按钮：霓虹黄胶囊 + 黑字。hero 里 hover 翻白；
+   下载卡里那枚跟着卡片的圆角走，只压一道很淡的描边，hover 只略微压暗 ——
+   白卡上翻成整块黑太突兀。 */
+.vp-home .hero-content .vp-button.brand,
+html .vp-home .home-download .picked-dl {
+    color: var(--kedr-space);
+    background: var(--kedr-neon);
+    background-image: var(--kedr-key-gloss);
+    box-shadow: var(--kedr-key-bevel);
 }
 
 .vp-home .hero-content .vp-button.brand {
-    color: white;
-    background: linear-gradient(115deg, #c52262, #a12d90);
-    box-shadow: 0 8px 24px #bd1d6138;
+    border: 1px solid var(--kedr-neon);
+    border-radius: 999px;
 }
 
-.vp-home .hero-container::before,
+.vp-home .hero-content .vp-button.brand:hover {
+    color: var(--kedr-space);
+    background: #fff;
+    border-color: #fff;
+}
+
+html .vp-home .home-download .picked-dl {
+    border: 1px solid rgb(0 0 0 / 0.14);
+}
+
+html .vp-home .home-download .picked-dl:hover {
+    filter: brightness(0.93);
+}
+
+/* 右侧：logo + 细环 + 轨道环 + 一层柔光，四层叠在一个伪元素里。
+   logo 本身是透明底 PNG，所以圆盘是纯装饰 —— 整块白太硬，换成官网头像那种细环：
+   环半径 70% × 半边长（logo 的对角线正好落在环内），环内只铺一层很淡的白雾，
+   logo 直接浮在夜空上，雾把深色画框和黑底夜空拉开一点。表盘刻度在环外。 */
 .vp-home .hero-container::after {
     grid-area: 1 / 2;
     justify-self: center;
-    width: 87%;
+    width: min(100%, 480px);
     aspect-ratio: 1;
     content: "";
-}
-
-.vp-home .hero-container::before {
-    border: 1px dashed color-mix(in srgb, var(--rose) 43%, transparent);
-    border-radius: 50%;
     background:
-        radial-gradient(circle at 15% 15%, var(--rose) 6px, transparent 7px),
-        radial-gradient(circle at 92% 76%, var(--iris) 8px, transparent 9px),
-        linear-gradient(150deg, #ffb5ce59, #a992fb44) padding-box;
-    box-shadow:
-        0 0 0 18px var(--paper),
-        0 0 0 19px var(--line),
-        0 0 0 48px #fa89ae0d;
+        url("/images/maakedr-logo_512x512.png") center / 48% no-repeat,
+        radial-gradient(
+            circle closest-side,
+            transparent 0 69.2%,
+            rgb(255 255 255 / 0.86) 69.6% 70.2%,
+            transparent 70.6%
+        ),
+        url("/images/cosmos-orbit.svg") center / 100% 100% no-repeat,
+        radial-gradient(
+            circle closest-side,
+            rgb(255 255 255 / 0.2) 0 62%,
+            rgb(255 255 255 / 0.08) 70%,
+            transparent 100%
+        );
 }
 
-.vp-home .hero-container::after {
-    width: 77%;
-    background: url("/images/maakedr-logo_512x512.png") center / contain no-repeat;
-    filter: drop-shadow(0 20px 14px #54234635);
-    transform-origin: 50% 5%;
-}
-
+/* 分区标题：黄底编号小方块 + 标题 + 一条发丝线。
+   官网内容区是"磨砂画布 + 白卡 + 发丝线"，整条黑杠在浅色画布上太压太突兀。 */
 .vp-home .container > .title {
-    color: var(--ink);
-    letter-spacing: -0.025em;
-    text-wrap: balance;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--kedr-heading);
+    text-align: left;
 }
 
 .vp-home .container > .title::before {
-    display: block;
-    margin-bottom: 8px;
-    content: "✦";
-    font-size: 20px;
-    line-height: 1;
-    color: var(--rose);
+    flex: none;
+    padding: 3px 10px;
+    font: 700 14px/1.5 var(--vp-font-family-mono);
+    letter-spacing: 0.04em;
+    color: var(--kedr-space);
+    content: counter(kedr-section, decimal-leading-zero);
+    counter-increment: kedr-section;
+    background-color: var(--kedr-neon);
 }
 
+.vp-home .container > .title::after {
+    flex: 1;
+    height: 1px;
+    content: "";
+    background-color: var(--vp-c-divider);
+}
+
+.vp-home .container > .description {
+    color: var(--vp-c-text-2);
+    text-align: left;
+}
+
+/* 卡片 = 铆接的星图面板：拉丝底纹 + 坐标网格（远视主义那半），冲压高光 + 内嵌图框 + 四角铆钉
+   （前苏联工业那半）。外层还是官网那套多向柔影 —— 面板浮在磨砂画布上，但表面是金属。 */
 .vp-home :is(.vp-home-feature, .home-stats .stat, .home-download .group, .home-download .picked) {
     position: relative;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    background: var(--paper);
-    box-shadow: 0 10px 32px #543c7a0d;
+    isolation: isolate;
+    background: var(--kedr-plate-bg);
+    border: 1px solid var(--kedr-card-line);
+    border-radius: 10px;
+    box-shadow: var(--kedr-plate-bevel), var(--kedr-card-shadow);
+}
+
+/* 图框 + 铆钉画在 ::before 里，z-index: -1 让它压在内容下面、面板底色上面。 */
+.vp-home :is(.vp-home-feature, .home-stats .stat, .home-download .group, .home-download .picked)::before {
+    position: absolute;
+    inset: 7px;
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+    border: 1px solid var(--kedr-plate-frame);
+    border-radius: 5px;
+    background:
+        radial-gradient(circle closest-side, var(--kedr-plate-rivet) 0 62%, transparent 66%) 6px 6px / 7px 7px no-repeat,
+        radial-gradient(circle closest-side, var(--kedr-plate-rivet) 0 62%, transparent 66%) right 6px top 6px / 7px 7px
+            no-repeat,
+        radial-gradient(circle closest-side, var(--kedr-plate-rivet) 0 62%, transparent 66%) left 6px bottom 6px / 7px
+            7px no-repeat,
+        radial-gradient(circle closest-side, var(--kedr-plate-rivet) 0 62%, transparent 66%) right 6px bottom 6px / 7px
+            7px no-repeat;
+}
+
+/* 统计数字走正文色：brand-1 在深色下是霓虹黄，五个大数字会排成一排黄字。 */
+html .vp-home .home-stats .stat .value {
+    color: var(--vp-c-text-1);
+}
+
+/* hover 只把描边提深一档、投影加重 —— 面板本身不变黑，冲压高光要跟着留住。 */
+html .vp-home :is(.vp-home-feature, .home-stats .stat):is(:hover, :focus-visible) {
+    border-color: var(--kedr-steel);
+    box-shadow:
+        var(--kedr-plate-bevel),
+        5px 5px 15px rgb(0 0 0 / 0.16),
+        -5px 5px 15px rgb(0 0 0 / 0.16),
+        5px -5px 15px rgb(0 0 0 / 0.16),
+        -5px -5px 15px rgb(0 0 0 / 0.08),
+        0 18px 30px rgb(0 0 0 / 0.22);
+}
+
+html[data-theme="dark"] .vp-home :is(.vp-home-feature, .home-stats .stat):is(:hover, :focus-visible) {
+    border-color: var(--kedr-mist);
+    box-shadow:
+        var(--kedr-plate-bevel),
+        0 18px 38px -20px rgb(0 0 0 / 0.9),
+        0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Mirror 胶囊那圈光晕是按 brand-1 调的，浅色下 brand-1 是软深灰，光晕会糊成一圈脏灰，换成淡投影。
+   深色下 brand-1 是霓虹黄，光晕本身就是官网那种黄字黑辉光，保留。 */
+html:not([data-theme="dark"]) .vp-home .home-download .mirror,
+html:not([data-theme="dark"]) .vp-home .home-download .mirror:hover {
+    box-shadow: var(--kedr-chip-press);
 }
 
 .vp-home .home-download .picked {
-    background: linear-gradient(115deg, var(--vp-c-brand-soft), #ac93fa1c);
+    background: var(--kedr-plate-bg);
 }
 
+/* 按钮 = 冲压搪瓷键：顶部一道釉光、底部 2px 厚度、一圈内描边。白瓷 / 黄瓷同一套立体感。 */
+html .vp-home :is(.picked-dl, .dl, .picked-ui-btn, .others-toggle) {
+    background-image: var(--kedr-key-gloss);
+    box-shadow: var(--kedr-key-bevel);
+}
+
+/* 标签胶囊反过来是"压"进面板里的 */
+html .vp-home :is(.version, .picked-device) {
+    box-shadow: var(--kedr-chip-press);
+}
+
+/* 图标底：浅灰方块 + 软深灰图标，hover 翻成黄底黑图标 —— 卡片上唯一的小面积黄色。 */
 .vp-home .vp-home-feature .icon {
-    border-radius: 14px;
-    color: var(--rose);
-    background: var(--vp-c-brand-soft);
+    color: var(--kedr-text);
+    background: rgb(0 0 0 / 0.07);
+    border-radius: 6px;
 }
 
-.vp-home .item:nth-child(even) .icon {
-    color: var(--iris);
-    background: #a994fb25;
+html[data-theme="dark"] .vp-home .vp-home-feature .icon {
+    color: rgb(255 255 255 / 0.86);
+    background: rgb(255 255 255 / 0.1);
+}
+
+/* 卡片标题用标题色，和下面的说明文字（次要色）拉开一档。 */
+.vp-home .vp-home-feature .title {
+    color: var(--kedr-heading);
+}
+
+html .vp-home .vp-home-feature:is(:hover, :focus-visible) .icon {
+    color: var(--kedr-space);
+    background: var(--kedr-neon);
 }
 
 .vp-home .vp-home-feature.link .box::after {
     position: absolute;
-    top: 24px;
-    right: 24px;
-    content: "↗";
-    color: var(--vp-c-text-3);
+    top: 22px;
+    right: 22px;
     font-size: 18px;
+    color: var(--kedr-mist);
+    content: "↗";
 }
 
 .vp-home .vp-home-feature.link:is(:hover, :focus-visible) .box::after {
-    color: var(--rose);
+    color: var(--kedr-neon);
 }
 
-.vp-home .vp-home-feature:hover {
-    background:
-        radial-gradient(280px circle at var(--hp-mx, 50%) var(--hp-my, 50%), var(--vp-c-brand-soft), transparent),
-        var(--paper);
-}
-
-.vp-home :is(.vp-home-feature.link, .hero-content .vp-button):hover {
-    border-color: var(--rose);
-    box-shadow: 0 12px 28px #b4296921;
+.vp-home .home-pointer-field {
+    opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .vp-home .hero-content > * {
-        animation: cedar-arrive 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        animation: kedr-arrive 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
     }
 
     .vp-home .hero-content .hero-tagline {
@@ -252,26 +428,15 @@ html[data-theme="dark"] .vp-home {
         animation-delay: 155ms;
     }
 
-    .vp-home .hero-container::before {
-        animation: cedar-orbit 90s linear infinite;
-    }
-
-    .vp-home[data-hp-hero-away] .hero-container::before {
-        animation-play-state: paused;
-    }
-
-    .vp-home:not([data-hp-hero-away]) .hero-container::after {
-        animation: cedar-swing 7s ease-in-out infinite alternate;
-    }
-
     .vp-home :is(.vp-home-feature, .home-stats .stat, .home-download .group, .hero-content .vp-button) {
         transition:
             transform 0.2s ease,
-            box-shadow 0.2s ease;
+            box-shadow 0.2s ease,
+            border-color 0.2s ease;
     }
 
     .vp-home :is(.vp-home-feature, .home-stats .stat, .home-download .group).is-revealed {
-        animation: cedar-card-in 0.45s ease var(--card-delay, 0ms) backwards;
+        animation: kedr-card-in 0.45s ease var(--card-delay, 0ms) backwards;
     }
 
     .vp-home .item:nth-child(3n + 2) .vp-home-feature,
@@ -285,11 +450,14 @@ html[data-theme="dark"] .vp-home {
     }
 
     .vp-home .vp-home-feature .icon {
-        transition: transform 0.28s ease;
+        transition:
+            transform 0.28s ease,
+            color 0.2s ease,
+            background-color 0.2s ease;
     }
 
     .vp-home .vp-home-feature:is(:hover, :focus-visible) .icon {
-        transform: translateY(-2px) rotate(-6deg) scale(1.06);
+        transform: translateY(-2px) scale(1.05);
     }
 
     .vp-home .hero-content .vp-button.brand,
@@ -303,54 +471,39 @@ html[data-theme="dark"] .vp-home {
         inset: 0;
         content: "";
         pointer-events: none;
-        background: linear-gradient(110deg, transparent 30%, #ffffff36, transparent 70%);
-        animation: cedar-glint 0.58s ease-out both;
-    }
-
-    .vp-home .picked-ui-btn.active {
-        animation: cedar-select 0.25s ease-out;
-    }
-
-    .vp-home .hero-content .vp-button:active {
-        transform: scale(0.97);
-    }
-
-    .vp-home .home-download:target .picked {
-        animation: cedar-highlight 1.25s ease-out;
+        background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.4), transparent 70%);
+        animation: kedr-glint 0.58s ease-out both;
     }
 
     .vp-home :is(.vp-home-feature.link, .hero-content .vp-button):hover {
         transform: translateY(-3px);
     }
+
+    .vp-home .hero-content .vp-button:active {
+        transform: scale(0.97);
+    }
 }
 
-@keyframes cedar-card-in {
+@keyframes kedr-arrive {
+    from {
+        opacity: 0;
+        translate: 0 14px;
+    }
+}
+
+@keyframes kedr-card-in {
     from {
         translate: 0 16px;
     }
 }
 
-@keyframes cedar-orbit {
-    to {
-        rotate: 1turn;
-    }
-}
-
-@keyframes cedar-glint {
+@keyframes kedr-glint {
     from {
         translate: -100% 0;
     }
+
     to {
         translate: 100% 0;
-    }
-}
-
-@keyframes cedar-select {
-    0% {
-        scale: 0.95;
-    }
-    65% {
-        scale: 1.035;
     }
 }
 
@@ -360,29 +513,21 @@ html[data-theme="dark"] .vp-home {
     }
 }
 
-@keyframes cedar-swing {
-    from {
-        transform: rotate(-3deg);
-    }
-    to {
-        transform: rotate(3deg);
-    }
-}
-
 @media (max-width: 840px) {
     .vp-home .vp-home-hero.full {
-        padding: calc(var(--vp-nav-height) + 44px) 20px 28px;
+        --kedr-hero-scrim: linear-gradient(180deg, transparent 44%, rgb(5 5 7 / 0.6) 64%, rgb(5 5 7 / 0.5) 100%);
+
+        padding: calc(var(--vp-nav-height) + 40px) 20px 64px;
     }
 
     .vp-home .vp-home-hero.full .hero-container {
         grid-template-columns: 100%;
-        row-gap: 36px;
+        row-gap: 40px;
     }
 
-    .vp-home .hero-container::before,
     .vp-home .hero-container::after {
         grid-area: 1 / 1;
-        width: min(44vw, 210px);
+        width: min(62vw, 260px);
     }
 
     .vp-home .vp-home-hero.full .hero-container .hero-content {
@@ -408,7 +553,7 @@ html[data-theme="dark"] .vp-home {
     }
 
     .vp-home .hero-content .vp-button {
-        padding: 0 4px;
+        padding: 0 8px;
     }
 }
 
@@ -416,7 +561,4 @@ html[data-theme="dark"] .vp-home {
     .vp-home .hero-content .hero-name {
         font-size: 16vw;
     }
-}
-.vp-home .home-pointer-field {
-    opacity: 0.46;
 }

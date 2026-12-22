@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" width="400" height="400">
+    <style>
+        .ring {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 1;
+        }
+
+        /* 环和行星放在同一个组里转：fill-box + center 让旋转中心落在环心，
+           不依赖各浏览器对 viewBox 原点的不同解释。环是圆，绕自己中心转看不出来，
+           动的是行星（虚线环的虚线会跟着转）。 */
+        .orbit {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .spin-a {
+            animation: cosmos-spin 96s linear infinite;
+        }
+
+        .spin-b {
+            animation: cosmos-spin 168s linear infinite;
+        }
+
+        .twinkle {
+            animation: cosmos-twinkle 6s ease-in-out infinite;
+        }
+
+        .twinkle-slow {
+            animation: cosmos-twinkle 9s ease-in-out 2s infinite;
+        }
+
+        @keyframes cosmos-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes cosmos-twinkle {
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orbit,
+            .twinkle,
+            .twinkle-slow {
+                animation: none;
+            }
+        }
+    </style>
+
+    <!-- 倾斜的彗星轨道：穿过 logo 背后，两侧露出来，给同心环加一层纵深 -->
+    <g transform="rotate(-24)">
+        <ellipse class="ring" rx="198" ry="60" stroke-opacity="0.18" />
+    </g>
+
+    <!-- 两圈环都放在 logo（230px 见方，半宽 115px）外侧，否则行星会被 logo 挡住 -->
+    <g class="orbit spin-a">
+        <circle class="ring" r="152" stroke-opacity="0.18" />
+        <circle cx="152" cy="0" r="2.8" fill="#fbff00" />
+    </g>
+
+    <g class="orbit spin-b">
+        <circle class="ring" r="188" stroke-opacity="0.14" stroke-dasharray="1 7" />
+        <circle cx="0" cy="-188" r="2.2" fill="#fff" fill-opacity="0.9" />
+    </g>
+
+    <!-- 仪表刻度：粗描边 + 虚线 = 一圈径向刻度。r=195 的圆周长 ≈ 1225，
+         72 格 → 周期 17.02；12 格长刻度 → 周期 102.1。
+         刻度环不动，行星在环上转 —— 圆盘于是读成一只表盘。 -->
+    <circle r="195" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="4" stroke-dasharray="1 16.02" />
+    <circle r="195" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="8" stroke-dasharray="1.6 100.5" />
+
+    <circle class="twinkle" cx="-150" cy="-96" r="1.1" fill="#fff" fill-opacity="0.8" />
+    <circle class="twinkle-slow" cx="118" cy="142" r="1" fill="#fff" fill-opacity="0.7" />
+    <circle class="twinkle" cx="176" cy="-84" r="0.9" fill="#fff" fill-opacity="0.6" />
+</svg>
