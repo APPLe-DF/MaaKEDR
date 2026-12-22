@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onBeforeUnmount, ref} from "vue";
+import {computed, onMounted, onBeforeUnmount, ref, nextTick} from "vue";
 
 const props = defineProps<{english: boolean}>();
 const title = computed(() => (props.english ? "Reading tools" : "阅读设置"));
@@ -11,11 +11,21 @@ const matches = computed(() =>
     headings.value.filter((item) => item.innerText.toLowerCase().includes(query.value.trim().toLowerCase())),
 );
 const key = `maakedr:recent:${props.english ? "en" : "zh"}`;
-type Bookmark = {path: string; title: string; offset: number; anchor?: string; distance?: number};
+type Bookmark = {path: string; title: string; offset: number; anchor?: string; distance?: number; sig?: string};
 let previous: Bookmark | undefined;
 const recent = ref<Bookmark[]>([]);
 const resume = ref(0);
 let current: Bookmark | undefined;
+
+/** 版式签名：视口宽度 + 阅读字号 + 文档总高 + 各标题的纵向位置。
+ *  只看总高不够 —— 字体或字号变了也可能刚好总高不变，但段落已经重排；
+ *  标题位置直接反映正文排版。签名对不上就不能拿像素偏移当恢复位置。 */
+function layoutSig() {
+    const tops = Array.from(document.querySelectorAll<HTMLElement>(".plume-content :is(h2,h3)[id]"))
+        .map((item) => Math.round(item.offsetTop))
+        .join(",");
+    return `${innerWidth}|${size.value}|${document.documentElement.scrollHeight}|${tops}`;
+}
 
 function store(name: string, value: unknown) {
     try {
@@ -40,6 +50,7 @@ function remember() {
             .find((item) => item.getBoundingClientRect().top <= 120);
         current.anchor = section?.id;
         current.distance = section?.getBoundingClientRect().top;
+        current.sig = layoutSig();
     }
     store(
         key,
@@ -74,7 +85,7 @@ function open() {
     panel.value?.togglePopover();
 }
 
-onMounted(() => {
+onMounted(async () => {
     if (!document.querySelector(".vp-doc-container .plume-content")) return;
     const path = location.pathname;
     try {
@@ -87,9 +98,18 @@ onMounted(() => {
             ].includes(savedSize)
         )
             size.value = savedSize;
+        // 字号是响应式写进 data-size 的，等 Vue 刷完再量版式，否则量到的是默认字号的排版，
+        // 签名会把一个有效书签判成过期。
+        await nextTick();
         const saved: Bookmark[] = JSON.parse(localStorage.getItem(key) || "[]");
         previous = saved.find((item) => item.path === path);
-        resume.value = previous?.offset || 0;
+        // 存了锚点就必须能按锚点恢复：锚点被删掉、或没有相对距离时 jump() 会退回像素偏移，
+        // 那样的偏移不能信，直接放弃恢复；只有从没存过锚点的书签才走签名校验。
+        const anchorEl = previous?.anchor ? document.getElementById(previous.anchor) : null;
+        const byAnchor = Boolean(anchorEl) && typeof previous?.distance === "number";
+        const unusable = Boolean(previous?.anchor) && !byAnchor;
+        const stale = unusable || (!byAnchor && previous?.sig !== layoutSig());
+        resume.value = stale ? 0 : previous?.offset || 0;
         recent.value = saved
             .filter(
                 (item) =>
@@ -108,6 +128,9 @@ onMounted(() => {
         offset: resume.value,
         anchor: previous?.anchor,
         distance: previous?.distance,
+        // 靠近顶部离开时 remember() 不会重写 offset，签名得跟着旧偏移一起留着，
+        // 否则下次访问会把一个仍然有效的书签判成过期。
+        sig: previous?.sig,
     };
     remember();
     window.addEventListener("pagehide", remember);

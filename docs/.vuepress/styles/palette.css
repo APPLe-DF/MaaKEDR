@@ -1,270 +1,103 @@
-/* 主题主色：淡粉。覆盖 --vp-c-brand-*（而不是主题里的 --vp-c-turquoise-*）即可，
-   因为 tip/note 徽章、按钮、行内代码、搜索高亮、hero 标题色都从它派生。
-   选择器一律带 html 前缀：主题的 :root/[data-theme="dark"] 规则权重是 (0,1,0)，
-   加上类型选择器后是 (0,1,1)，这样不依赖打包顺序也一定能盖过。
-   浅色下 1 号色要当正文链接用，所以取深玫红而不是浅粉，保证对比度。 */
+/* 配色取自《雪松》官网内容区的实际观感：磨砂浅灰画布、软深灰正文、少量霓虹黄标签。
+   官网正文是 #414344 / #555，黄色只出现在小标签块、激活指示和「更多」链接上，
+   所以 brand 走软深灰，霓虹黄单独留给需要强调的小面积元素。选择器带 html 前缀以稳过主题权重。 */
 html:root {
-    --vp-c-brand-1: #be185d;
-    --vp-c-brand-2: #db2777;
-    --vp-c-brand-3: #f472b6;
-    --vp-c-brand-soft: rgb(236 72 153 / 0.14);
+    --kedr-space: #050507;
+    --kedr-panel: #222;
+    --kedr-ink: #2d2d2d;
+    --kedr-text: #414344;
+    --kedr-sub: #64696e;
+    --kedr-steel: #70787c;
+    --kedr-mist: #a5a1a1;
+    --kedr-neon: #fbff00;
+    --kedr-vermilion: #ff5a1f;
+    --kedr-ice: #7fc8ff;
+    --kedr-hairline: #e2e2e5;
+    /* 构成主义三色：黑 / 白 / 黄。色块条和卡片描边都走这两个变量。 */
+    --kedr-bar: #050507;
+    --kedr-line: #2d2d2d;
+    /* 文字四档灰阶：标题 / 正文 / 次要 / 三级。标题比正文深一档，层次才拉得开。 */
+    --kedr-heading: var(--kedr-ink);
+    /* 首页指针特效层读这个变量取色，浅色下用钢灰，黄色铺满全屏会太吵。 */
+    --kedr-pointer: #70787c;
+    /* 悬停文字色：明暗两边都是霓虹黄。浅色下黄字压在浅灰画布上对比度只有 1.05:1，
+       直接变色等于字消失，所以浅色给黄字加一圈黑色硬描边（四向 1px，SVG 图标用 drop-shadow）。 */
+    --kedr-hover-text: var(--kedr-neon);
+    --kedr-hover-stroke:
+        -1px 0 var(--kedr-space), 1px 0 var(--kedr-space), 0 -1px var(--kedr-space), 0 1px var(--kedr-space);
+    --kedr-hover-stroke-filter: drop-shadow(-1px 0 var(--kedr-space)) drop-shadow(1px 0 var(--kedr-space))
+        drop-shadow(0 -1px var(--kedr-space)) drop-shadow(0 1px var(--kedr-space));
+
+    --vp-c-brand-1: var(--kedr-text);
+    --vp-c-brand-2: var(--kedr-ink);
+    --vp-c-brand-3: #000;
+    --vp-c-brand-soft: rgb(0 0 0 / 0.06);
+
+    --vp-c-bg: #fff;
+    --vp-c-bg-alt: #f6f6f7;
+    --vp-c-bg-soft: #f6f6f7;
+    --vp-c-bg-elv: #fff;
+    --vp-c-bg-safe: #f7f7f9;
+
+    --vp-c-text-1: var(--kedr-text);
+    --vp-c-text-2: var(--kedr-sub);
+    --vp-c-text-3: var(--kedr-mist);
+
+    --vp-c-divider: var(--kedr-hairline);
+    --vp-c-border: #cfcfd3;
+    --vp-c-gutter: var(--kedr-hairline);
+
+    --vp-code-bg: rgb(0 0 0 / 0.06);
+    --vp-code-color: var(--kedr-text);
+    --vp-code-block-bg: #f1f2f5;
+    --vp-code-block-color: var(--kedr-text);
+    --vp-code-lang-color: var(--kedr-mist);
+    --vp-code-line-number-color: var(--kedr-mist);
+    --vp-code-line-highlight-color: rgb(0 0 0 / 0.05);
+    --vp-focus-ring-color: var(--kedr-steel);
 }
 
 html[data-theme="dark"] {
-    --vp-c-brand-1: #f9a8d4;
-    --vp-c-brand-2: #f472b6;
-    --vp-c-brand-3: #db2777;
-    --vp-c-brand-soft: rgb(249 168 212 / 0.24);
-}
+    --kedr-pointer: #8b9296;
+    --kedr-heading: #fff;
+    --kedr-hover-text: var(--kedr-neon);
+    /* 深色下黄字压在深底上本来就清楚，不需要描边 */
+    --kedr-hover-stroke: none;
+    --kedr-hover-stroke-filter: none;
+    /* 深色画布上纯黑条会沉进去，抬一档灰；描边同理。 */
+    --kedr-bar: #2b2b31;
+    --kedr-line: #6a6a72;
 
-.vp-layout .vp-sidebar {
-    background-image: linear-gradient(
-        155deg,
-        color-mix(in srgb, var(--vp-c-brand-2) 6%, transparent),
-        transparent 45%,
-        #9884fa0e
-    );
-}
+    --vp-c-brand-1: var(--kedr-neon);
+    --vp-c-brand-2: #e2e600;
+    --vp-c-brand-3: #c4c800;
+    --vp-c-brand-soft: rgb(251 255 0 / 0.14);
 
-.vp-sidebar .vp-sidebar-item > .item {
-    border-radius: 9px;
-}
+    --vp-c-bg: #141417;
+    --vp-c-bg-alt: #101013;
+    --vp-c-bg-soft: #1b1b1f;
+    --vp-c-bg-elv: #1b1b1f;
+    --vp-c-bg-safe: #1b1b1f;
 
-.vp-sidebar .vp-sidebar-item.is-active > .item {
-    background: linear-gradient(100deg, var(--vp-c-brand-soft), #a589ed12);
-}
+    --vp-c-text-1: rgb(255 255 255 / 0.86);
+    --vp-c-text-2: rgb(255 255 255 / 0.64);
+    --vp-c-text-3: #8b9296;
 
-.vp-sidebar .vp-sidebar-item.is-active > .item > .indicator,
-.vp-doc-aside-outline .content .outline-marker {
-    background: linear-gradient(var(--vp-c-brand-2), #a589ed);
-    border-radius: 4px;
-}
+    --vp-c-divider: #2a2a30;
+    --vp-c-border: #3a3a42;
+    --vp-c-gutter: #2a2a30;
 
-.vp-doc-aside-outline .content .outline-link {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.55;
-    padding-block: 5px;
-}
+    --vp-code-bg: rgb(255 255 255 / 0.08);
+    --vp-code-color: rgb(255 255 255 / 0.92);
+    --vp-code-block-bg: #0d0d11;
+    --vp-code-block-color: rgb(255 255 255 / 0.86);
+    --vp-code-lang-color: rgb(255 255 255 / 0.5);
+    --vp-code-line-number-color: rgb(255 255 255 / 0.35);
+    --vp-code-line-highlight-color: rgb(251 255 0 / 0.12);
+    --vp-focus-ring-color: var(--kedr-neon);
 
-.vp-doc-container .plume-content h1:first-of-type::after {
-    display: block;
-    width: 64px;
-    height: 4px;
-    margin-top: 14px;
-    content: "";
-    border-radius: 8px;
-    background: linear-gradient(90deg, var(--vp-c-brand-2), #a589ed);
-}
-
-.vp-doc-container .plume-content h2 {
-    border-top: none;
-    padding-top: 0;
-    margin-top: 2em;
-    line-height: 1.45;
-}
-
-.vp-doc-container .plume-content h2::before {
-    display: inline-block;
-    width: 5px;
-    height: 0.96em;
-    border-radius: 6px;
-    margin-right: 0.5em;
-    vertical-align: -0.06em;
-    content: "";
-    background: linear-gradient(var(--vp-c-brand-2), #a589ed);
-}
-
-.vp-doc-container .plume-content :is(p, li) {
-    line-height: 1.9;
-}
-
-.vp-doc-container .plume-content th {
-    background: var(--vp-c-brand-soft);
-}
-
-.vp-doc-container .plume-content :is(div[class*="language-"], .hint-container, .custom-block) {
-    border-radius: 14px;
-}
-
-.vp-doc-container .plume-content .hint-container {
-    border-inline-start: 3px solid var(--hint-accent, #9785dd);
-}
-
-.plume-content .hint-container.tip {
-    --hint-accent: #3fb894;
-}
-
-.plume-content .hint-container.info {
-    --hint-accent: #669de3;
-}
-
-.plume-content .hint-container.warning {
-    --hint-accent: #e7a440;
-}
-
-.plume-content .hint-container.danger {
-    --hint-accent: #e56e77;
-}
-
-.vp-doc-container .plume-content > div[data-highlighter="shiki"] {
-    border: 1px solid var(--vp-c-divider);
-    box-shadow: 0 6px 22px #5130610a;
-    --code-bar-height: 34px;
-    padding-top: var(--code-bar-height);
-    background-image:
-        radial-gradient(circle, #ef879a 3px, transparent 4px), radial-gradient(circle, #eaba72 3px, transparent 4px),
-        radial-gradient(circle, #64bd9e 3px, transparent 4px), linear-gradient(110deg, #ed649417, #a589ed17);
-    background-size:
-        10px 10px,
-        10px 10px,
-        10px 10px,
-        100% var(--code-bar-height);
-    background-repeat: no-repeat;
-    background-position:
-        14px 12px,
-        29px 12px,
-        44px 12px,
-        0 0;
-}
-
-.vp-doc-container .plume-content > div[data-highlighter="shiki"].line-numbers-mode .line-numbers {
-    top: var(--code-bar-height);
-    min-height: calc(100% - var(--code-bar-height));
-}
-
-.vp-doc-container .plume-content > p > img:not([width]) {
-    border-radius: 12px;
-    box-shadow:
-        0 0 0 1px var(--vp-c-divider),
-        0 8px 24px #5130610e;
-}
-
-.vp-doc-footer .pager .pager-link {
-    border-radius: 14px;
-    background: linear-gradient(125deg, #ed649409, #a589ed10);
-}
-
-.vp-layout .vp-not-found {
-    background: radial-gradient(ellipse at top, var(--vp-c-brand-soft), transparent 65%);
-}
-
-.vp-not-found .code::before {
-    display: block;
-    width: 124px;
-    height: 124px;
-    margin: 0 auto 22px;
-    content: "";
-    background: url("/images/maakedr-logo_512x512.png") center / contain no-repeat;
-}
-
-@keyframes cedar-arrive {
-    from {
-        opacity: 0.45;
-        translate: 0 8px;
-    }
-}
-
-@keyframes cedar-highlight {
-    from {
-        box-shadow: 0 0 0 5px var(--vp-c-brand-soft);
-    }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .vp-doc-container .plume-content {
-        animation: cedar-arrive 0.25s ease-out;
-    }
-
-    .vp-doc-container .plume-content :is(h2, h3):target {
-        animation: cedar-highlight 1.15s ease-out;
-    }
-
-    .vp-doc-container .plume-content :is(p, li) a:not(.header-anchor) {
-        background-image: linear-gradient(var(--vp-c-brand-soft), var(--vp-c-brand-soft));
-        background-repeat: no-repeat;
-        background-position: left bottom;
-        background-size: 0 35%;
-        transition:
-            background-size 0.2s ease,
-            color var(--vp-t-color);
-    }
-
-    .vp-doc-container .plume-content :is(p, li) a:is(:hover, :focus-visible) {
-        background-size: 100% 35%;
-    }
-
-    .vp-doc-container .plume-content tbody tr {
-        transition: background-color 0.16s ease;
-    }
-
-    .vp-doc-container .plume-content tbody tr:hover {
-        background-color: var(--vp-c-brand-soft);
-    }
-
-    .vp-sidebar-item .item > .link,
-    .vp-doc-container .outline-link,
-    .vp-doc-footer .pager-link {
-        transition:
-            translate 0.18s ease,
-            color var(--vp-t-color),
-            border-color var(--vp-t-color);
-    }
-
-    :is(.vp-sidebar-item .item > .link, .vp-doc-container .outline-link, .vp-doc-footer .next):is(
-        :hover,
-        :focus-visible
-    ) {
-        translate: 3px 0;
-    }
-
-    .vp-doc-footer .prev:is(:hover, :focus-visible) {
-        translate: -3px 0;
-    }
-}
-
-html.cedar-switching::view-transition-old(root) {
-    z-index: 1;
-    opacity: 1;
-}
-
-html.cedar-switching::view-transition-new(root) {
-    z-index: 2;
-    animation: cedar-reveal 520ms ease-in-out both !important;
-}
-
-@keyframes cedar-reveal {
-    from {
-        clip-path: circle(0 at var(--cedar-origin));
-    }
-    to {
-        clip-path: circle(var(--cedar-radius) at var(--cedar-origin));
-    }
-}
-
-@supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-        body:has(.vp-doc-container)::after {
-            position: fixed;
-            inset: 0 0 auto;
-            z-index: 120;
-            height: 2px;
-            content: "";
-            pointer-events: none;
-            background: linear-gradient(90deg, var(--vp-c-brand-2), #a589ed);
-            transform-origin: left;
-            transform: scaleX(0);
-            animation: cedar-reading 1s linear both;
-            animation-timeline: scroll(root);
-        }
-    }
-
-    @keyframes cedar-reading {
-        from {
-            transform: scaleX(0);
-        }
-        to {
-            transform: scaleX(1);
-        }
-    }
+    /* 深色下 brand 按钮底色变成霓虹黄，白字压不住，整组换成墨字。 */
+    --vp-button-brand-text: var(--kedr-space);
+    --vp-button-brand-hover-text: var(--kedr-space);
+    --vp-button-brand-active-text: var(--kedr-space);
 }

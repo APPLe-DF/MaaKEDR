@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+    <style>
+        .line {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 1;
+        }
+
+        .twinkle {
+            animation: cosmos-twinkle 6s ease-in-out infinite;
+        }
+
+        .twinkle-slow {
+            animation: cosmos-twinkle 9s ease-in-out 2s infinite;
+        }
+
+        @keyframes cosmos-twinkle {
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .twinkle,
+            .twinkle-slow {
+                animation: none;
+            }
+        }
+    </style>
+
+    <!-- 远处某个天体的轨道，只在夜空里露出一段弧 -->
+    <path class="line" d="M -50 210 C 500 60 1100 40 1650 150" stroke-opacity="0.14" />
+    <path class="line" d="M -50 262 C 520 112 1120 92 1650 202" stroke-opacity="0.07" />
+
+    <!-- 星座：左上角几颗星连成的折线 -->
+    <path class="line" d="M 150 96 L 245 70 L 330 112 L 420 84 L 505 130" stroke-opacity="0.22" />
+    <g fill="#fff">
+        <circle cx="150" cy="96" r="1.7" />
+        <circle cx="245" cy="70" r="2.1" />
+        <circle cx="330" cy="112" r="1.5" />
+        <circle cx="420" cy="84" r="1.9" />
+        <circle cx="505" cy="130" r="1.4" />
+    </g>
+
+    <!-- 散落的星 -->
+    <g fill="#fff">
+        <circle class="twinkle" cx="640" cy="118" r="1.2" fill-opacity="0.8" />
+        <circle class="twinkle-slow" cx="760" cy="72" r="1" fill-opacity="0.6" />
+        <circle class="twinkle" cx="905" cy="132" r="1.1" fill-opacity="0.7" />
+        <circle class="twinkle-slow" cx="1010" cy="66" r="1.3" fill-opacity="0.8" />
+        <circle class="twinkle" cx="1160" cy="108" r="1" fill-opacity="0.6" />
+        <circle class="twinkle-slow" cx="1330" cy="76" r="1.2" fill-opacity="0.7" />
+        <circle class="twinkle" cx="1450" cy="128" r="1" fill-opacity="0.6" />
+        <circle class="twinkle-slow" cx="96" cy="168" r="1.1" fill-opacity="0.6" />
+        <circle class="twinkle" cx="585" cy="176" r="0.9" fill-opacity="0.5" />
+    </g>
+
+    <!-- 星芒：一颗亮星 + 八向光芒，四长四短。远视主义要的是"远处有个东西在发光" -->
+    <g class="line" stroke-opacity="0.42">
+        <path d="M 1180 96 L 1180 204" />
+        <path d="M 1126 150 L 1234 150" />
+        <path d="M 1148 118 L 1212 182" stroke-opacity="0.22" />
+        <path d="M 1212 118 L 1148 182" stroke-opacity="0.22" />
+    </g>
+    <circle class="twinkle-slow" cx="1180" cy="150" r="2.6" fill="#fff" />
+
+    <!-- 四角星：星图上标亮星用的符号 -->
+    <g fill="#fff">
+        <path class="twinkle" d="M 700 50 L 702 64 L 716 66 L 702 68 L 700 82 L 698 68 L 684 66 L 698 64 Z" fill-opacity="0.75" />
+        <path class="twinkle-slow" d="M 1320 58 L 1321.6 69 L 1332 70.6 L 1321.6 72.2 L 1320 83 L 1318.4 72.2 L 1308 70.6 L 1318.4 69 Z" fill-opacity="0.6" />
+        <path class="twinkle" d="M 240 222 L 241.4 231 L 250 232.4 L 241.4 233.8 L 240 243 L 238.6 233.8 L 230 232.4 L 238.6 231 Z" fill-opacity="0.55" />
+    </g>
+
+    <!-- 测量十字丝：天体测量图上的瞄准圈。工业那一半 —— 远的东西要先被量过 -->
+    <g class="line" stroke-opacity="0.28">
+        <circle cx="980" cy="186" r="26" />
+        <path d="M 940 186 L 1020 186 M 980 146 L 980 226" />
+        <circle cx="1400" cy="212" r="18" />
+        <path d="M 1370 212 L 1430 212 M 1400 182 L 1400 242" />
+    </g>
+</svg>

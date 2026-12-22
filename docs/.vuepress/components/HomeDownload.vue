@@ -1033,10 +1033,10 @@ function mb(bytes: number): string {
     transform: translateY(0) scale(0.99);
 }
 
-/* 深色主题下 --vp-c-brand-1 是浅粉（#f9a8d4），白字压在上面对比度只有 1.7:1，
+/* 深色主题下 --vp-c-brand-1 是霓虹黄（#fbff00），白字压在上面对比度只有 1.05:1 左右，
    几乎看不清，所以改用深色字。
-   hover 不能跟着换 brand-2/brand-3 —— 那两个在深色主题里更深，深色字会一起失效；
-   统一往白里掺 12%，越 hover 越亮，方向感和浅色主题一致。 */
+   hover 统一往白里掺 12%，越 hover 越亮，方向感和浅色主题一致。
+   （首页的下载按钮由 home-hero.css 统一压成黄底黑字，那里的规则优先。） */
 html[data-theme="dark"] .picked-dl {
     color: var(--vp-c-black);
 }

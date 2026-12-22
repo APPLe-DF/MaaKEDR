@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
     z-index: 100;
     height: 2px;
     pointer-events: none;
-    background: linear-gradient(90deg, var(--vp-c-brand-3), var(--vp-c-brand-1) 45%, #8b5cf6 72%, #22d3ee);
+    background: linear-gradient(90deg, var(--kedr-vermilion), var(--kedr-neon));
     opacity: 0;
     transform: scaleX(0);
     transform-origin: left center;

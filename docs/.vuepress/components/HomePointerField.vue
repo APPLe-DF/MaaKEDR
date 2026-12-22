@@ -81,11 +81,11 @@ const pointer = {x: -1e4, y: -1e4, inside: false};
 
 /**
  * 只读一个 CSS 变量，颜色就跟着主题走。
- * brand-2 在浅色下是深玫红、深色下是亮粉，两种底色都看得见；
- * brand-1/3 在各自的对侧主题里会淡到接近不可读。
+ * 优先用 --kedr-pointer（浅色钢灰、深色浅钢灰），老主题里没有这个变量时退回 brand-2。
  */
 function syncAccent() {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue("--vp-c-brand-2").trim();
+    const style = getComputedStyle(document.documentElement);
+    const raw = (style.getPropertyValue("--kedr-pointer") || style.getPropertyValue("--vp-c-brand-2")).trim();
     const hex = raw.replace("#", "");
     const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
     const n = Number.parseInt(full.slice(0, 6), 16);
