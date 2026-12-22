@@ -11,11 +11,17 @@ const matches = computed(() =>
     headings.value.filter((item) => item.innerText.toLowerCase().includes(query.value.trim().toLowerCase())),
 );
 const key = `maakedr:recent:${props.english ? "en" : "zh"}`;
-type Bookmark = {path: string; title: string; offset: number; anchor?: string; distance?: number};
+type Bookmark = {path: string; title: string; offset: number; anchor?: string; distance?: number; sig?: string};
 let previous: Bookmark | undefined;
 const recent = ref<Bookmark[]>([]);
 const resume = ref(0);
 let current: Bookmark | undefined;
+
+/** 版式签名：视口宽度 + 文档总高。字体、字号或窗口宽度一变正文就重排，
+ *  纯像素偏移会落到别的段落上，所以签名对不上时不能拿它当恢复位置。 */
+function layoutSig() {
+    return `${innerWidth}x${document.documentElement.scrollHeight}`;
+}
 
 function store(name: string, value: unknown) {
     try {
@@ -40,6 +46,7 @@ function remember() {
             .find((item) => item.getBoundingClientRect().top <= 120);
         current.anchor = section?.id;
         current.distance = section?.getBoundingClientRect().top;
+        current.sig = layoutSig();
     }
     store(
         key,
@@ -89,7 +96,10 @@ onMounted(() => {
             size.value = savedSize;
         const saved: Bookmark[] = JSON.parse(localStorage.getItem(key) || "[]");
         previous = saved.find((item) => item.path === path);
-        resume.value = previous?.offset || 0;
+        // 有锚点 + 相对距离时按语义恢复（jump 走锚点那支），否则只在版式没变过时才认像素偏移。
+        const byAnchor = Boolean(previous?.anchor) && typeof previous?.distance === "number";
+        const stale = !byAnchor && previous?.sig !== layoutSig();
+        resume.value = stale ? 0 : previous?.offset || 0;
         recent.value = saved
             .filter(
                 (item) =>
