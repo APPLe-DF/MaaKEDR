@@ -325,13 +325,118 @@ html[data-theme="dark"] .vp-doc blockquote {
 }
 
 .vp-footer a:hover {
-    color: #fff;
+    color: var(--kedr-neon);
 }
 
 /* 通用按钮：硬边，和卡片的 2px 圆角保持一致。 */
 .vp-button {
     border-radius: 2px;
     font-weight: 600;
+}
+
+/* ── 补回换肤时丢掉的 main 规则 ────────────────────────────────────────────
+   重写 palette.css / home-hero.css 时把 main 的规则整段删掉，下面这些是漏掉的：
+   文档页的阅读进度条、入场与锚点高亮、正文行高、表格行 hover、
+   侧栏 / 大纲 / 翻页卡的 hover 位移，以及大纲长标题换行和 404 页的 logo。
+   观感类的旧装饰（h1 短杠、h2 竖条、代码块窗口栏、紫色渐变）没有恢复，
+   那些是这次换肤有意去掉的；main 里那条 `> p > img:not([width])` 图片描边也没恢复 ——
+   段落被主题包在一层无类名的 DIV 里，`.plume-content > p` 从来没命中过。 */
+
+.vp-doc-aside-outline .content .outline-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+    padding-block: 5px;
+}
+
+.vp-doc-container .plume-content :is(p, li) {
+    line-height: 1.9;
+}
+
+.vp-layout .vp-not-found {
+    background: radial-gradient(ellipse at top, var(--vp-c-brand-soft), transparent 65%);
+}
+
+.vp-not-found .code::before {
+    display: block;
+    width: 124px;
+    height: 124px;
+    margin: 0 auto 22px;
+    content: "";
+    background: url("/images/maakedr-logo_512x512.png") center / contain no-repeat;
+}
+
+@keyframes kedr-highlight {
+    from {
+        box-shadow: 0 0 0 5px var(--vp-c-brand-soft);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .vp-doc-container .plume-content {
+        animation: kedr-arrive 0.25s ease-out;
+    }
+
+    .vp-doc-container .plume-content :is(h2, h3):target {
+        animation: kedr-highlight 1.15s ease-out;
+    }
+
+    .vp-doc-container .plume-content tbody tr {
+        transition: background-color 0.16s ease;
+    }
+
+    .vp-doc-container .plume-content tbody tr:hover {
+        background-color: var(--vp-c-brand-soft);
+    }
+
+    .vp-sidebar-item .item > .link,
+    .vp-doc-container .outline-link,
+    .vp-doc-footer .pager-link {
+        transition:
+            translate 0.18s ease,
+            color var(--vp-t-color),
+            border-color var(--vp-t-color);
+    }
+
+    :is(.vp-sidebar-item .item > .link, .vp-doc-container .outline-link, .vp-doc-footer .next):is(
+        :hover,
+        :focus-visible
+    ) {
+        translate: 3px 0;
+    }
+
+    .vp-doc-footer .prev:is(:hover, :focus-visible) {
+        translate: -3px 0;
+    }
+}
+
+/* 文档页阅读进度条：2px 顶条跟着滚动走。首页那根由 HomeFX 组件管，这里只补文档页。 */
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        body:has(.vp-doc-container)::after {
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 120;
+            height: 2px;
+            content: "";
+            pointer-events: none;
+            background: linear-gradient(90deg, var(--kedr-vermilion), var(--kedr-neon));
+            transform-origin: left;
+            transform: scaleX(0);
+            animation: kedr-reading 1s linear both;
+            animation-timeline: scroll(root);
+        }
+    }
+
+    @keyframes kedr-reading {
+        from {
+            transform: scaleX(0);
+        }
+
+        to {
+            transform: scaleX(1);
+        }
+    }
 }
 
 /* ── 深浅切换：从点击处展开的圆形擦除 ──────────────────────────────────────

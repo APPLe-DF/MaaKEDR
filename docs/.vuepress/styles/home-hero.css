@@ -204,9 +204,11 @@ html[data-theme="dark"] .vp-home .vp-home-hero.full::before {
 
 /* 主按钮：霓虹黄胶囊 + 黑字。hero 里 hover 翻白；
    下载卡里那枚跟着卡片的圆角走，只压一道很淡的描边，hover 只略微压暗 ——
-   白卡上翻成整块黑太突兀。 */
+   白卡上翻成整块黑太突兀。
+   macOS 架构未知时的第二颗（.picked-dl-quiet）是"另一个可能"，全程排除在外，
+   让组件自己的玻璃样式说话。 */
 .vp-home .hero-content .vp-button.brand,
-html .vp-home .home-download .picked-dl {
+html .vp-home .home-download .picked-dl:not(.picked-dl-quiet) {
     color: var(--kedr-space);
     background: var(--kedr-neon);
     background-image: var(--kedr-key-gloss);
@@ -224,12 +226,22 @@ html .vp-home .home-download .picked-dl {
     border-color: #fff;
 }
 
-html .vp-home .home-download .picked-dl {
+html .vp-home .home-download .picked-dl:not(.picked-dl-quiet) {
     border: 1px solid rgb(0 0 0 / 0.14);
 }
 
-html .vp-home .home-download .picked-dl:hover {
+html .vp-home .home-download .picked-dl:not(.picked-dl-quiet):hover {
     filter: brightness(0.93);
+}
+
+/* 备用按钮在深色下会被组件那条 html[data-theme="dark"] .picked-dl 压成黑字（权重 (0,3,1)），
+   压在深色玻璃上读不出来；这里按主题 token 拉回来，hover 沿用组件的 brand-1。 */
+html[data-theme="dark"] .vp-home .home-download .picked-dl-quiet {
+    color: var(--vp-c-text-1);
+}
+
+html[data-theme="dark"] .vp-home .home-download .picked-dl-quiet:is(:hover, :focus-visible) {
+    color: var(--vp-c-brand-1);
 }
 
 /* 右侧：logo + 细环 + 轨道环 + 一层柔光，四层叠在一个伪元素里。
@@ -362,7 +374,7 @@ html:not([data-theme="dark"]) .vp-home .home-download .mirror:hover {
 }
 
 /* 按钮 = 冲压搪瓷键：顶部一道釉光、底部 2px 厚度、一圈内描边。白瓷 / 黄瓷同一套立体感。 */
-html .vp-home :is(.picked-dl, .dl, .picked-ui-btn, .others-toggle) {
+html .vp-home :is(.picked-dl:not(.picked-dl-quiet), .dl, .picked-ui-btn, .others-toggle) {
     background-image: var(--kedr-key-gloss);
     box-shadow: var(--kedr-key-bevel);
 }
@@ -461,12 +473,12 @@ html .vp-home .vp-home-feature:is(:hover, :focus-visible) .icon {
     }
 
     .vp-home .hero-content .vp-button.brand,
-    .vp-home .picked-dl {
+    .vp-home .picked-dl:not(.picked-dl-quiet) {
         position: relative;
         overflow: hidden;
     }
 
-    .vp-home :is(.hero-content .vp-button.brand, .picked-dl):is(:hover, :focus-visible)::after {
+    .vp-home :is(.hero-content .vp-button.brand, .picked-dl:not(.picked-dl-quiet)):is(:hover, :focus-visible)::after {
         position: absolute;
         inset: 0;
         content: "";
