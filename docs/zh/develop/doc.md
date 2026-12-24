@@ -84,8 +84,8 @@ document.querySelector(".picked-dl")?.href; // 应指向真实资产
 `utils/back-to-top.ts`（在 `client.ts` 的 `enhance` 里调用 `setupBackToTop(router)`）负责接管，改动相关逻辑时注意它同时做了四件事：
 
 - 捕获阶段拦截 `.vp-back-to-top` 点击，改用 rAF 闭环缓动 + `scroll-behavior: auto !important`（覆盖主题的 `html.smooth`）落到顶部，结束后延迟移除恢复平滑；`prefers-reduced-motion` 直接瞬移。回顶途中手指轻触或微移小于 18px 不中止（避免抬手误取消），明确滑动超过 18px、滚轮、方向/PageDown/End/空格才立即让出控制权。
-- 回顶时清理 URL 与 `router.currentRoute` 上的 `#hash`（`router.replace` 不新增历史记录），并把当前历史条目的 `history.state.scroll` 同步为顶部。
-- 包装 `router.options.scrollBehavior`：getter 永远返回稳定的包装函数，避免主题 `useActiveAnchor` 的 `updateHash` 并发临时置空 `scrollBehavior` 后把 `undefined` 永久写回（那会导致之后换页不滚动）；同时拦截回顶期间、回顶后 2.2s 守卫期内的迟到同页锚点滚动。用户点击锚点链接或触发 `popstate`（前进后退）会立即解除守卫，不影响正常跳小节。
+- 回顶时清理 URL 与 `router.currentRoute` 上的 `#hash`（`router.replace` 不新增历史记录），并把当前历史条目的 `history.state.scroll` 同步为顶部。若用户中途用滚轮/触摸/按键接管，会持续同步真实中断位置直到滚动停止（200ms 无滚动收尾、3s 兜底，路由切换或前进后退立即停止），避免惯性滚动或清 hash 的 `replace` 把历史记录写成动画前的旧坐标。
+- 包装 `router.options.scrollBehavior`：getter 永远返回稳定的包装函数，避免主题 `useActiveAnchor` 的 `updateHash` 并发临时置空 `scrollBehavior` 后把 `undefined` 永久写回（那会导致之后换页不滚动）；`updateHash` 的静默导航通过一次性消费计数只标记对应的 `push`/`replace`，不会误伤同一异步窗口内的其他正常导航；同页静默 `replace` 会把 vue-router 写成 `false` 的 `history.state.scroll` 修正回当前真实坐标。同时拦截回顶期间、回顶后 2.2s 守卫期内的迟到同页锚点滚动（含回顶结束后才落地的防抖 `updateHash`）。用户点击锚点链接（回顶途中点击同页锚点会先中止动画）或触发 `popstate`（前进后退）会立即解除守卫；`popstate` 恢复滚动优先取目标条目的 `history.state.scroll`（规避原生 `<a href="#...">` 触发的 `popstate` 把旧位置以无 hash 路径存进 vue-router 内部缓存造成键碰撞的问题）。
 
 ## Frontmatter
 

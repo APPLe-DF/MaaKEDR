@@ -39,6 +39,9 @@ export function setupBackToTop(router: AppRouter): void {
   let unlockTimer: ReturnType<typeof setTimeout> | null = null
   let guardUntil = 0
   let touchOrigin: { x: number; y: number } | null = null
+  let pendingHashClear: Promise<unknown> | null = null
+  let stopUserScrollSync: (() => void) | null = null
+  let lastPopStateAt = -1
 
   /**
    * 需要静默跳过滚动的 fullPath（一次性令牌，带超时兜底）。
@@ -96,13 +99,70 @@ export function setupBackToTop(router: AppRouter): void {
     }
   }
 
+  /**
+   * 用户中断回顶后的一段时间内持续把真实滚动位置写回 history.state.scroll。
+   * 覆盖两个时序坑：
+   * 1. 滚轮/触摸/按键中断时，事件分发期间浏览器尚未执行默认滚动（或惯性滚动还在继续）；
+   * 2. start() 发起的清 hash router.replace 若在中断后才落地，会把 scroll 重写，落地后需再同步一次。
+   * 惯性滚动可能持续 1s 以上，因此按「停止滚动 200ms 后收尾、最长 3s 兜底」而非固定短延时收尾，
+   * 并在每次路由导航 / popstate 时立即停止，避免污染新页面的 history.state.scroll。
+   */
+  const scheduleUserScrollSync = (maxDurationMs: number, myRun: number) => {
+    stopUserScrollSync?.()
+    let lastSyncAt = 0
+    let settleTimer: ReturnType<typeof setTimeout> | null = null
+    let maxTimer: ReturnType<typeof setTimeout> | null = null
+    let stopped = false
+    const syncNow = () => {
+      if (stopped || runId !== myRun || active) return
+      lastSyncAt = performance.now()
+      syncHistoryScroll(window.scrollY)
+    }
+    const stop = () => {
+      if (stopped) return
+      stopped = true
+      if (settleTimer !== null) clearTimeout(settleTimer)
+      if (maxTimer !== null) clearTimeout(maxTimer)
+      window.removeEventListener('scroll', onScroll)
+      if (stopUserScrollSync === stop) stopUserScrollSync = null
+    }
+    const onScroll = () => {
+      if (runId !== myRun || active) {
+        stop()
+        return
+      }
+      // 限频到 150ms 一次，避免惯性滚动期间高频 replaceState 触发浏览器限流
+      if (performance.now() - lastSyncAt >= 150) syncNow()
+      if (settleTimer !== null) clearTimeout(settleTimer)
+      settleTimer = setTimeout(() => {
+        syncNow()
+        stop()
+      }, 200)
+    }
+    maxTimer = setTimeout(() => {
+      syncNow()
+      stop()
+    }, maxDurationMs)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    stopUserScrollSync = stop
+    syncNow()
+    pendingHashClear?.then(() => syncNow())
+  }
+
   /** 清掉 URL 与 route 上的 #hash（replace 不新增历史记录，同时保持 router.currentRoute 同步）。 */
-  const clearHashViaRouter = (): Promise<unknown> => {
+  const clearHashViaRouter = (preserveScroll = false): Promise<unknown> => {
     const current = router.currentRoute.value
     if (!current.hash && !window.location.hash) return Promise.resolve()
     const target = { path: current.path, query: current.query, hash: '' }
     markSilentTarget(target)
-    return router.replace({ ...target, state: { scroll: { left: 0, top: 0 } } }).catch(() => undefined)
+    // 动画途中清 hash 时先保留当前位置，只有确认回到顶部（preserveScroll = false）才写成 0。
+    const scroll = { left: 0, top: preserveScroll ? window.scrollY : 0 }
+    const pending = router.replace({ ...target, state: { scroll } }).catch(() => undefined)
+    pendingHashClear = pending
+    pending.then(() => {
+      if (pendingHashClear === pending) pendingHashClear = null
+    })
+    return pending
   }
 
   const onTouchStart = (event: TouchEvent) => {
@@ -150,8 +210,8 @@ export function setupBackToTop(router: AppRouter): void {
   /**
    * 结束回顶。
    * - done：已回到顶部，清 hash、同步历史位置并延迟交还平滑滚动。
-   * - user：用户主动触摸/滚轮/按键接管，不强拉位置，也不改当前 URL hash。
-   * - cancel：切到了别的页面，只清理现场，让新页面正常的定位照常执行。
+   * - user：用户主动触摸/滚轮/按键接管，不强拉位置，也不改当前 URL hash，并持续同步中断后的真实位置。
+   * - cancel：切到了别的页面或点击同页锚点，只清理现场并解除守卫，让正常的定位照常执行。
    */
   function finish(reason: 'done' | 'user' | 'cancel') {
     if (!active) return
@@ -162,6 +222,7 @@ export function setupBackToTop(router: AppRouter): void {
       rafId = null
     }
     detachInterruptListeners()
+    stopUserScrollSync?.()
 
     if (reason === 'done') {
       guardUntil = performance.now() + STALE_SCROLL_GUARD_MS
@@ -176,7 +237,7 @@ export function setupBackToTop(router: AppRouter): void {
       })
     } else if (reason === 'user') {
       guardUntil = performance.now() + 800
-      syncHistoryScroll(window.scrollY)
+      scheduleUserScrollSync(3000, runId)
       unlockScrollBehaviorLater(120)
     } else {
       guardUntil = 0
@@ -194,7 +255,7 @@ export function setupBackToTop(router: AppRouter): void {
     const startY = window.scrollY || document.documentElement.scrollTop || 0
     scrollToInstant(startY)
     if (window.location.hash || router.currentRoute.value.hash) {
-      clearHashViaRouter()
+      clearHashViaRouter(true)
     }
 
     if (startY <= 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -248,8 +309,21 @@ export function setupBackToTop(router: AppRouter): void {
         start()
         return
       }
-      // 用户明确点击了锚点链接：解除守卫，确保跳转锚点照常生效
-      if (target.closest('a[href*="#"]')) guardUntil = 0
+      // 用户明确点击了锚点链接：解除守卫；若回顶动画还在跑则立即停掉，确保跳转锚点照常生效
+      const anchorLink = target.closest('a[href*="#"]')
+      if (anchorLink) {
+        guardUntil = 0
+        if (active) {
+          try {
+            const url = new URL(anchorLink.getAttribute('href') || '', window.location.href)
+            if (url.hash && url.pathname === window.location.pathname && url.search === window.location.search) {
+              finish('cancel')
+            }
+          } catch {
+            // 非法 href 交给浏览器默认处理
+          }
+        }
+      }
     },
     true,
   )
@@ -258,8 +332,10 @@ export function setupBackToTop(router: AppRouter): void {
   window.addEventListener(
     'popstate',
     () => {
+      stopUserScrollSync?.()
       guardUntil = 0
       if (active) finish('cancel')
+      lastPopStateAt = performance.now()
     },
     true,
   )
@@ -269,17 +345,35 @@ export function setupBackToTop(router: AppRouter): void {
   // 到 nextTick 才调用它。因此：
   // - getter 永远返回稳定的非空函数，彻底杜绝并发 updateHash 把 undefined 永久写回导致换页不滚动；
   // - setter 收到 undefined/null 只代表主题进入了「静默写 hash」窗口，用 silentDepth 计数，
-  //   在该窗口内调用 router.replace/push 的目标记入一次性静默集合，精确跳过滚动而不误伤用户点锚点。
+  //   并配一次性消费计数 pendingSilentCalls：只把对应次数的 push/replace 记入一次性静默集合。
+  //   这样即使主题的静默 replace 还在 await 中，期间发生的正常导航也不会被误标为静默而不滚动。
   let latestScrollBehavior = router.options.scrollBehavior
   let silentDepth = 0
+  let pendingSilentCalls = 0
+
+  /**
+   * 同页静默 replace（Plume updateHash 不传 state）会让 vue-router 把 history.state.scroll 写成 false，
+   * 导致之后前进/后退时 savedPosition 丢失而回退到顶部或 hash 锚点。保持位置不动时把它修正为当前真实坐标。
+   */
+  const preserveSamePageHistoryScroll = (
+    to: Parameters<ScrollBehaviorFn>[0],
+    from: Parameters<ScrollBehaviorFn>[1],
+  ) => {
+    if (active) return
+    if (to.path === from.path && to.fullPath !== from.fullPath) {
+      syncHistoryScroll(window.scrollY)
+    }
+  }
 
   const stableScrollBehavior: ScrollBehaviorFn = async (to, from, savedPosition) => {
-    if (consumeSilentTarget(to.fullPath)) return undefined
-    if (active) return undefined
-
+    // 先消费静默标记，避免守卫拦截后留下残留标记误伤后续同 fullPath 的正常导航
+    const isSilentTarget = consumeSilentTarget(to.fullPath)
     const isGuardedHash = (targetTo: typeof to, targetFrom: typeof from) =>
       performance.now() < guardUntil && Boolean(targetTo.hash) && targetTo.fullPath !== targetFrom.fullPath
 
+    // 注意：回顶滚动途中 useActiveAnchor 节流 + 500ms 防抖的 updateHash 可能在回顶结束后才落地，
+    // 把第一个小节的 hash 重新写回 URL。这类「守卫期内的迟到 hash」必须优先于 silent 标记处理，
+    // 否则 URL 会在回顶后 ~0.7s 又冒出 #第一个小节（刷新/返回就会跳到中途）。
     if (isGuardedHash(to, from)) {
       setTimeout(() => {
         if (!active && performance.now() < guardUntil) clearHashViaRouter()
@@ -287,11 +381,38 @@ export function setupBackToTop(router: AppRouter): void {
       return undefined
     }
 
+    if (isSilentTarget) {
+      preserveSamePageHistoryScroll(to, from)
+      return undefined
+    }
+    if (active) return undefined
+
+    // popstate（前进/后退）：优先用目标历史条目的 history.state.scroll，而不是 vue-router 私有
+    // scrollPositions Map 里的 savedPosition。原生 <a href="#..."> 产生的 state=null 记录触发 popstate 时，
+    // vue-router 会用尚未更新 hash 的 from.fullPath 存下当时的滚动位置，与回顶清 hash 后的条目 key 碰撞，
+    // 导致 savedPosition 变成陈旧的 {top: 0} 盖过 history.state.scroll。
+    // 注意：to.fullPath 不含 base 前缀，而 window.location.pathname 含 base；hash 两边都不含 base，
+    // 用解码后的 hash + 一次性时间窗标记确认这是刚发生的 popstate 导航。
+    const isPopNavigation =
+      lastPopStateAt > 0 &&
+      performance.now() - lastPopStateAt < 2000 &&
+      decodeURIComponent(to.hash || '') === decodeURIComponent(window.location.hash || '')
+    if (isPopNavigation) {
+      lastPopStateAt = -1
+      const stateScroll = window.history.state?.scroll as { left?: unknown; top?: unknown } | undefined | null
+      if (stateScroll && typeof stateScroll.top === 'number' && typeof stateScroll.left === 'number') {
+        return { left: stateScroll.left, top: stateScroll.top }
+      }
+    }
+
     const fn = latestScrollBehavior
-    const position =
-      fn && fn !== stableScrollBehavior
-        ? await fn(to, from, savedPosition)
-        : savedPosition || (to.hash ? { el: to.hash, top: 64 } : { top: 0 })
+    let position: Awaited<ReturnType<ScrollBehaviorFn>>
+    if (fn && fn !== stableScrollBehavior) {
+      // 显式尊重已配置 scrollBehavior 的返回值（包括有意返回 undefined 表示保持当前位置不滚动）
+      position = await fn(to, from, savedPosition)
+    } else {
+      position = savedPosition || (to.hash ? { el: to.hash, top: 64 } : { top: 0 })
+    }
 
     // 等待期间用户点了回顶（例如等跨页 chunk 加载完才执行到这里），放弃这次过期滚动
     if (active) return undefined
@@ -317,9 +438,11 @@ export function setupBackToTop(router: AppRouter): void {
     set: (value) => {
       if (value === undefined || value === null) {
         silentDepth += 1
+        pendingSilentCalls += 1
         return
       }
       if (silentDepth > 0) silentDepth -= 1
+      if (silentDepth === 0) pendingSilentCalls = 0
       if (value !== stableScrollBehavior) latestScrollBehavior = value as ScrollBehaviorFn
     },
   })
@@ -327,14 +450,17 @@ export function setupBackToTop(router: AppRouter): void {
   for (const method of ['replace', 'push'] as const) {
     const originalMethod = router[method].bind(router) as (...args: unknown[]) => Promise<unknown>
     ;(router as unknown as Record<string, unknown>)[method] = (...args: unknown[]) => {
-      const isSilent = silentDepth > 0
-      const target = args[0] as Parameters<AppRouter['resolve']>[0]
-      if (isSilent) markSilentTarget(target)
+      if (pendingSilentCalls > 0) {
+        pendingSilentCalls -= 1
+        const target = args[0] as Parameters<AppRouter['resolve']>[0]
+        markSilentTarget(target)
+      }
       return originalMethod(...args)
     }
   }
 
   router.afterEach((to, from) => {
+    stopUserScrollSync?.()
     if (to.path !== from.path && active) {
       finish('cancel')
     }
