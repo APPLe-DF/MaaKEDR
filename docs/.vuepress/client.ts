@@ -1,12 +1,9 @@
 import { defineClientConfig } from 'vuepress/client'
-import { nextTick } from 'vue'
+import { defineAsyncComponent, nextTick } from 'vue'
 import { useDarkMode } from 'vuepress-theme-plume/composables'
 
-import HomeDownload from './components/HomeDownload.vue'
-import HomeFX from './components/HomeFX.vue'
-import HomePointerField from './components/HomePointerField.vue'
-import HomeStats from './components/HomeStats.vue'
 import ReadingMode from './components/ReadingMode.vue'
+import { setupBackToTop } from './utils/back-to-top'
 import './styles/palette.css'
 import './styles/kedr.css'
 import './styles/navbar.css'
@@ -46,10 +43,25 @@ export default defineClientConfig({
       }
     })
     // Plume 的 home config 会把未知 type 当作全局组件解析，注册后即可作为一个首页块使用。
-    app.component('HomeDownload', HomeDownload)
-    app.component('HomeFX', HomeFX)
-    app.component('HomePointerField', HomePointerField)
-    app.component('HomeStats', HomeStats)
+    // 用 defineAsyncComponent 让这 4 个只在首页用到的组件（含 release/stats JSON）
+    // 拆成独立异步 chunk：SSR 仍会完整渲染首页 HTML，文档页不再打包首页组件代码；
+    // 以后若更新首页统计/下载数据，也只会影响独立的 HomeStats/HomeDownload chunk，不会碰主包 hash。
+    app.component(
+      'HomeDownload',
+      defineAsyncComponent(() => import('./components/HomeDownload.vue')),
+    )
+    app.component(
+      'HomeFX',
+      defineAsyncComponent(() => import('./components/HomeFX.vue')),
+    )
+    app.component(
+      'HomePointerField',
+      defineAsyncComponent(() => import('./components/HomePointerField.vue')),
+    )
+    app.component(
+      'HomeStats',
+      defineAsyncComponent(() => import('./components/HomeStats.vue')),
+    )
 
     if (router) {
       router.afterEach(() => {
@@ -58,6 +70,7 @@ export default defineClientConfig({
     }
     if (typeof window !== 'undefined') {
       window.addEventListener('load', fixBreadcrumbRDFa)
+      setupBackToTop(router)
     }
   },
 })

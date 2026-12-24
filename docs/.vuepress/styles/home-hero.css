@@ -94,7 +94,7 @@ html .vp-layout .vp-home .layout:nth-child(n) {
         url("/images/cosmos-sky.svg") center top / cover no-repeat,
         var(--kedr-hero-scrim),
         radial-gradient(ellipse 62% 76% at 24% 40%, rgb(5 5 7 / 0.74), transparent 74%),
-        url("/images/kedr-hero-snowfield.jpg") center bottom / cover no-repeat,
+        url("/images/kedr-hero-snowfield.webp") center bottom / cover no-repeat,
         var(--kedr-space);
     -webkit-mask-image: linear-gradient(to top, transparent 0, #000 140px);
     mask-image: linear-gradient(to top, transparent 0, #000 140px);
@@ -107,7 +107,7 @@ html[data-theme="dark"] .vp-home .vp-home-hero.full::before {
         var(--kedr-hero-scrim),
         linear-gradient(180deg, transparent 45%, rgb(20 20 23 / 0.88) 96%),
         radial-gradient(ellipse 62% 76% at 24% 40%, rgb(5 5 7 / 0.74), transparent 74%),
-        url("/images/kedr-hero-snowfield.jpg") center bottom / cover no-repeat,
+        url("/images/kedr-hero-snowfield.webp") center bottom / cover no-repeat,
         var(--kedr-space);
 }
 
@@ -258,7 +258,7 @@ html[data-theme="dark"] .vp-home .home-download .picked-dl-quiet:is(:hover, :foc
     aspect-ratio: 1;
     content: "";
     background:
-        url("/images/maakedr-logo_512x512.png") center / 48% no-repeat,
+        url("/images/maakedr-logo_256x256.webp") center / 48% no-repeat,
         radial-gradient(
             circle closest-side,
             transparent 0 69.2%,

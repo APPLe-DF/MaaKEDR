@@ -20,6 +20,77 @@
         max-width: calc(100vw - 144px);
     }
 }
+
+/* Plume 的 VPNavBar 把 has-sidebar 放在 watchPostEffect 里才写入 classes，
+   SSR 首帧的 .vp-navbar 没有该类，水合后补上会让 .container 从居中窄栏跳成全宽、
+   .divider 左移 272px，造成约 0.03 的 CLS。
+   SSR 输出里子元素 .vp-navbar-title 已带 has-sidebar（且随侧栏折叠同步切换），
+   这里用 :not(.has-sidebar):has(...) 提前套上 .vp-navbar.has-sidebar 的同款桌面布局：
+   SSR 首帧生效让布局一次到位；水合后主题把 has-sidebar 补到 .vp-navbar 上，
+   :not(.has-sidebar) 立即失效，后续布局交还给主题自身样式（包括侧栏折叠切换）。
+   注意必须用 > 直接子级选择器：标题链接 a.title、下拉菜单里的 p.title 也带 .title 类，
+   裸写后代选择器 .title 会误伤它们。 */
+@media (min-width: 960px) {
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar) > .wrapper {
+        padding: 0;
+    }
+
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar)
+        > .wrapper
+        > .container {
+        max-width: 100%;
+    }
+
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar)
+        > .wrapper
+        > .container
+        > .title {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        width: var(--vp-sidebar-width);
+        height: var(--vp-nav-height);
+        padding: 0 32px;
+        background-color: transparent;
+    }
+
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar)
+        > .wrapper
+        > .container
+        > .content {
+        position: relative;
+        z-index: 1;
+        padding-right: 32px;
+        padding-left: var(--vp-sidebar-width);
+    }
+
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar) > .divider {
+        padding-left: var(--vp-sidebar-width);
+    }
+}
+
+@media (min-width: 1440px) {
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar)
+        > .wrapper
+        > .container
+        > .title {
+        width: calc((100% - (var(--vp-layout-max-width) - 64px)) / 2 + var(--vp-sidebar-width) - 32px);
+        padding-left: max(32px, calc((100% - (var(--vp-layout-max-width) - 64px)) / 2));
+    }
+
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar)
+        > .wrapper
+        > .container
+        > .content {
+        padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
+        padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+    }
+
+    .vp-navbar:not(.has-sidebar):has(> .wrapper > .container > .title > .vp-navbar-title.has-sidebar) > .divider {
+        padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+    }
+}
 @media (prefers-reduced-motion: no-preference) {
     .vp-navbar-title .logo {
         transition: rotate 0.3s ease;

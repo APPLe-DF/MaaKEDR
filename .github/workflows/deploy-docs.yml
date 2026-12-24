@@ -3,7 +3,12 @@ name: Deploy docs to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths:
+      - "docs/**"
+      - "tools/gen-docs-*.mjs"
+      - "tools/fix-docs-urls.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
   # 首页的版本号、发布日、下载链接是构建期从 GitHub Release 抓的（tools/gen-docs-downloads.mjs），
   # 数据虽然会自动更新，但站点只有在"重新构建"时才会重跑那个脚本。原来这里只监听 docs/** 的改动，
   # 于是发新版本后（release.yml 跑完、tag 已推）站点仍停在旧版本，得等下一次有人改文档才被动刷新。

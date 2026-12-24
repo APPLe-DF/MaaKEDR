@@ -13,7 +13,8 @@ import { HOSTNAME } from './config/site.ts'
 const OG_IMAGE = `${HOSTNAME}/MaaKEDR/images/maakedr-logo_512x512.png`
 
 export default defineThemeConfig({
-  logo: '/images/maakedr-logo_512x512.png',
+  // 导航栏 logo 显示高度仅 24px，64px WebP 已覆盖 2x 高清屏（约 3.6KB），原 512 PNG 保留给 og:image。
+  logo: '/images/maakedr-logo_64x64.webp',
 
   appearance: true,
   transition: { appearance: 'circle-clip' },

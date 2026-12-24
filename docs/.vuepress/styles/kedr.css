@@ -6,7 +6,8 @@ html:root {
         "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui,
         -apple-system, "Segoe UI", sans-serif;
     --vp-font-family-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --kedr-canvas: url("/images/kedr-paper-canvas.jpg");
+    --kedr-canvas: url("/images/kedr-paper-canvas.webp");
+    --kedr-canvas-dark: url("/images/kedr-paper-canvas-dark.webp");
 }
 
 html {
@@ -31,15 +32,16 @@ body::before {
         var(--kedr-canvas) center / cover no-repeat;
 }
 
-/* 深色模式没有单独的深色画布，把浅色那张反相压暗：线稿变成暗底上的浅灰幽灵图。
-   原图偏冷（均值 224/227/231），直接反相会得到一层橄榄黄，先去色再反相才是中性深灰。 */
+/* 深色画布由 tools/gen-docs-images.mjs 离线按原 filter（去色→反相→压暗→对比度）预生成。
+   不在浏览器里对全屏 fixed 层实时跑 filter，既省掉每帧离屏渲染，也不用先下载浅色图再变暗。
+   background 简写同步覆盖掉浅色模式的白色半透明渐变层，与原深色规则表现一致。 */
 html[data-theme="dark"] body::before {
-    background: var(--kedr-canvas) center / cover no-repeat;
-    filter: grayscale(1) invert(1) brightness(0.6) contrast(0.92);
+    background: var(--kedr-canvas-dark) center / cover no-repeat;
 }
 
-/* 导航栏：官网顶栏是 #222 底 + 白字 + 霓虹黄高亮，浅色页面下也保持深色，
-   所以把文字/背景 token 在导航范围内整体重定向，不跟着页面明暗走。 */
+/* 导航栏：深色页面统一是 #222 底 + 白字 + 霓虹黄高亮；浅色页面只在文档页透出纸纹画布配深字，
+   首页（无 .vp-doc-container）保留深色风格（顶部透明压深色 hero，滚动后也是深色顶栏）。
+   非文档页或深色下仍在这里整体重定向背景/文字 token，不跟随页面明暗。 */
 .vp-navbar,
 .vp-nav-screen {
     --vp-nav-bg-color: var(--kedr-panel);
@@ -69,6 +71,60 @@ html[data-theme="dark"] body::before {
     border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 
+/* 浅色文档页判定用 SSR 直出的 .vp-doc-container，而不是水合后才补的 .vp-navbar.home，
+   这样首页首帧不会闪白顶栏，SPA 来回切换也能立即跟着变。
+   顶栏底设为透明，直接透出 body::before 那张固定的磨砂纸画布，跟下面正文底色完全同源、无接缝；
+   文字用页面自身的四档灰阶与 hairline 分割线，激活态用深墨字而非霓虹黄（黄字压浅底看不清）。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) :is(.vp-navbar, .vp-nav-screen) {
+    --vp-nav-bg-color: transparent;
+    --vp-nav-screen-bg-color: transparent;
+    --vp-c-bg: #fff;
+    --vp-c-bg-alt: #f6f6f7;
+    --vp-c-bg-soft: #f6f6f7;
+    --vp-c-bg-elv: #fff;
+    --vp-c-text-1: var(--kedr-text);
+    --vp-c-text-2: var(--kedr-sub);
+    --vp-c-text-3: var(--kedr-mist);
+    --vp-c-brand-1: var(--kedr-text);
+    --vp-c-brand-2: var(--kedr-ink);
+    --vp-c-brand-soft: rgb(0 0 0 / 0.06);
+    --vp-c-divider: var(--kedr-hairline);
+    --vp-c-border: #cfcfd3;
+    --search-bg-color: #f6f6f7;
+    --search-text-color: var(--kedr-sub);
+    --search-item-text-color: var(--kedr-text);
+    --search-item-focus-bg-color: rgb(0 0 0 / 0.05);
+    --search-accent-color: var(--kedr-text);
+    --mini-search-muted-color: var(--kedr-sub);
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar {
+    border-bottom-color: var(--kedr-hairline);
+}
+
+/* 顶栏底色与正文完全同款：铺 body::before 那张纸纹画布（background-attachment: fixed 与视口对齐）
+   加同一层白纱渐变。画布本身不透明，所以正文滚到顶栏下面时不会透上来叠字，
+   而顶栏看到的色调和纸纹跟正文是同一张图、同一个位置，没有任何接缝。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) body .vp-navbar {
+    background:
+        linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.52)),
+        var(--kedr-canvas) center / cover no-repeat fixed;
+}
+
+/* 窄屏（<1280px）紧贴顶栏下方的「菜单 / 此页内容」条也用同款纸纹画布，避免顶栏下面接一条纯白横条。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-local-nav {
+    background:
+        linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.52)),
+        var(--kedr-canvas) center / cover no-repeat fixed;
+}
+
+/* 手机抽屉是 fixed 全屏盖在正文上，纯透明会把底下的正文透上来叠字；
+   铺一层同款纸纹画布加高比例白纱 + 磨砂模糊，既跟文档底色一致又读得清。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-nav-screen {
+    background-color: rgb(246 246 248 / 0.88);
+    backdrop-filter: blur(14px);
+}
+
 /* 搜索框：主题把它的底色指向 --vp-c-bg-alt，而我把导航范围内的背景 token 整体重定向成了面板色，
    于是框底跟导航融成一片；图标和 Ctrl K 徽标又继承的是页面正文的软深灰，在 #222 上几乎看不见。
    框底比导航亮一档 + 一圈细亮边，图标和徽标提到白，hover 翻霓虹黄描边。 */
@@ -96,6 +152,97 @@ html[data-theme="dark"] body::before {
     color: var(--mini-search-muted-color);
 }
 
+/* 浅色文档页搜索框：白底上用浅灰面板 + 细灰边，图标和 Ctrl K 徽标走次要灰，hover 描边用软深灰。 */
+@media (min-width: 768px) {
+    html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .mini-search-button {
+        background-color: #f6f6f7;
+        border-color: #e2e2e5;
+    }
+
+    html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .mini-search-button:hover {
+        background-color: #fff;
+        border-color: var(--kedr-neon);
+        box-shadow: 0 0 0 3px rgb(251 255 0 / 0.32);
+    }
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container)
+    .vp-navbar
+    .mini-search-button
+    :is(.mini-search-search-icon, .mini-search-button-key) {
+    color: var(--kedr-sub);
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .mini-search-button .mini-search-button-key {
+    border-color: var(--kedr-hairline);
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container)
+    .vp-navbar
+    .mini-search-button
+    .mini-search-button-key:first-child::after {
+    color: var(--kedr-sub);
+}
+
+/* 菜单下方渐变线的右端原本是固定的紫色 #a589ed，浅色下统一成霓虹黄扫入横条；
+   激活项也保留这条黄色指示条（与侧栏当前项的黄色指示条呼应），文字保持深墨粗体。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .navbar-menu-link::after {
+    background: linear-gradient(90deg, var(--kedr-neon), #dfe600);
+}
+
+/* 浅色顶栏的黄色悬停动效：文字复用侧栏的「霓虹黄 + 四向细黑描边」，浅底上不会变成一片黄糊。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .navbar-menu-link:is(:hover, :focus-visible) {
+    color: var(--kedr-hover-text);
+    text-shadow: var(--kedr-hover-stroke);
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .vp-flyout:hover .text.text {
+    color: var(--kedr-hover-text);
+    text-shadow: var(--kedr-hover-stroke);
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar :is(.vp-social-link, .vp-flyout .icon):hover,
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .vp-flyout:hover .icon {
+    color: var(--kedr-hover-text);
+    filter: var(--kedr-hover-stroke-filter);
+}
+
+/* 主题开关 hover：黄边 + 一圈柔光，不用深灰。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .vp-switch:hover {
+    border-color: var(--kedr-neon);
+    box-shadow: 0 0 0 3px rgb(251 255 0 / 0.3);
+}
+
+/* 下拉面板（语言切换、更多菜单）里的选项：浅黄底 + 深字，比黄字更清晰。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .vp-menu-link .link:hover {
+    color: var(--kedr-ink);
+    background-color: rgb(251 255 0 / 0.34);
+}
+
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-nav-screen .vp-nav-screen-menu-link:hover {
+    color: var(--kedr-hover-text);
+    text-shadow: var(--kedr-hover-stroke);
+}
+
+/* 深色文档页顶栏：与浅色文档页同理，只在有 .vp-doc-container 的文档页把顶栏与窄屏吸顶的
+   「菜单 / 此页内容」条铺成与正文完全同源的深色纸纹画布（background-attachment: fixed 视口对齐），
+   替换原先 #222 / #141417 纯色块造成的断层；首页（无 .vp-doc-container）顶栏保持原深色不变。 */
+html[data-theme="dark"]:has(.vp-doc-container) :is(.vp-navbar, .vp-nav-screen) {
+    --vp-nav-bg-color: transparent;
+}
+
+html[data-theme="dark"]:has(.vp-doc-container) body .vp-navbar,
+html[data-theme="dark"]:has(.vp-doc-container) .vp-local-nav {
+    background: var(--kedr-canvas-dark) center / cover no-repeat fixed;
+}
+
+/* 手机菜单抽屉盖在正文上，用深色半透明 + 磨砂模糊透出底下纸纹，同时保证菜单文字清晰。 */
+html[data-theme="dark"]:has(.vp-doc-container) .vp-nav-screen {
+    background-color: rgb(20 20 23 / 0.88);
+
+    backdrop-filter: blur(14px);
+}
+
 /* 主题只把导航底色画在 .content-body 上，而它被 .content 的左右内边距夹在布局宽度里：
    宽屏（≥1440px）下左右两端会漏出页面底色，深色导航条就断成一段。
    这里补在 .vp-navbar 自身上铺满视口；首页停在顶部时保持透明，让 hero 顶到最上面。 */
@@ -111,11 +258,27 @@ html body .vp-navbar:not(.home.top) {
     color: var(--kedr-neon);
 }
 
-/* 桌面端侧栏从页面顶端开始铺底，会把导航栏左段盖成侧栏底色，站名白字直接消失。
+/* 浅色文档页顶栏激活项：白底上不用霓虹黄，用深墨字 + 下方小横条标示。 */
+html:not([data-theme="dark"]):has(.vp-doc-container) .vp-navbar .navbar-menu-link.active {
+    color: var(--kedr-ink);
+}
+
+/* 桌面端侧栏 z-index(60) 比顶栏(30) 高，会从页面顶端铺底盖住导航栏左段：
    侧栏顶部那层同高的 curtain 才是真正压在导航下面的元素，把它换成导航同色即可。 */
 @media (min-width: 960px) {
     html .vp-sidebar .curtain {
         background-color: var(--kedr-panel);
+    }
+
+    html:not([data-theme="dark"]):has(.vp-doc-container) .vp-sidebar .curtain {
+        background:
+            linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.52)),
+            var(--kedr-canvas) center / cover no-repeat fixed;
+    }
+
+    /* 桌面端侧栏顶部 curtain 压在导航栏左段上方（z-index 更高），同样换成深色纸纹画布，左侧不断层。 */
+    html[data-theme="dark"]:has(.vp-doc-container) .vp-sidebar .curtain {
+        background: var(--kedr-canvas-dark) center / cover no-repeat fixed;
     }
 }
 
@@ -227,7 +390,7 @@ html .vp-doc :is(h1, h2, h3, h4, h5, h6) {
     border-image: linear-gradient(90deg, transparent, var(--vp-c-divider) 6%, var(--vp-c-divider) 94%, transparent) 1;
 }
 
-/* 链接：软深灰 + 浅灰细下划线，hover 时下划线换成霓虹黄。带图链接不参与。 */
+/* 链接：软深灰 + 浅灰细下划线，hover 时下划线换成霓虹黄。带图链接与标题锚点不参与。 */
 html .vp-doc a {
     color: var(--vp-c-text-1);
     text-decoration-color: var(--kedr-mist);
@@ -235,11 +398,27 @@ html .vp-doc a {
     text-underline-offset: 3px;
 }
 
-html .vp-doc :not(h1, h2, h3, h4, h5, h6) a:not(:has(img)):hover {
+html .vp-doc :not(h1, h2, h3, h4, h5, h6) a:not(:has(img)):not(.header-anchor):hover {
     color: var(--kedr-hover-text);
     text-shadow: var(--kedr-hover-stroke);
     text-decoration-color: var(--kedr-neon);
     text-decoration-thickness: 2px;
+}
+
+/* 标题锚点不吃上面的黄字+黑描边：粗体标题叠四向 1px 阴影会糊成一团。
+   hover 时标题文字保持不变，只亮出左侧 # 锚点符号（浅色用钢灰、深色用霓虹黄）。 */
+html .vp-doc a.header-anchor:hover {
+    color: var(--kedr-heading);
+    text-shadow: none;
+    text-decoration: none;
+}
+
+html .vp-doc a.header-anchor:hover::before {
+    color: var(--kedr-steel);
+}
+
+html[data-theme="dark"] .vp-doc a.header-anchor:hover::before {
+    color: var(--kedr-neon);
 }
 
 /* 行内代码 */
@@ -258,6 +437,19 @@ html .vp-doc :not(h1, h2, h3, h4, h5, h6) a:not(:has(img)):hover {
 
 html[data-theme="dark"] .vp-doc div[class*="language-"] {
     border-color: rgb(255 255 255 / 0.08);
+}
+
+/* html 上的 scrollbar-color 会继承给子元素，导致浅色代码块滚出深色面板轨道；
+   这里让代码块轨道色跟随 --vp-code-block-bg（浅灰/深灰随主题切换），
+   表格与侧边栏背景透明，用 transparent 轨道只保留滑块颜色。 */
+.vp-doc div[class*="language-"],
+.vp-doc .vp-block {
+    scrollbar-color: var(--kedr-steel) var(--vp-code-block-bg);
+}
+
+.vp-sidebar,
+.vp-doc table {
+    scrollbar-color: var(--kedr-steel) transparent;
 }
 
 /* 提示框：左侧一道细色条，底色是浅灰面板 —— 卡片是白的，提示框/引用这类"内嵌"面要低一档。 */
@@ -363,7 +555,7 @@ html[data-theme="dark"] .vp-doc blockquote {
     height: 124px;
     margin: 0 auto 22px;
     content: "";
-    background: url("/images/maakedr-logo_512x512.png") center / contain no-repeat;
+    background: url("/images/maakedr-logo_128x128.webp") center / contain no-repeat;
 }
 
 @keyframes kedr-highlight {
