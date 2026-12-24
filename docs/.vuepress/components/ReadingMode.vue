@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, watch} from "vue";
-import {usePageData} from "vuepress/client";
+import {usePageData, usePageFrontmatter} from "vuepress/client";
 import ReadingTools from "./ReadingTools.vue";
 
 const page = usePageData();
+const frontmatter = usePageFrontmatter();
 const focused = ref(false);
+// 与下方 CSS 的 `body:has(.vp-doc-container .plume-content)` 对应：
+// 只有标准 VPDoc 文档布局（非首页、非 404、非 page/posts 等特殊 pageLayout）才会显示这组按钮。
+// 在首页/404 上不渲染按钮与 ReadingTools DOM，省去无意义的挂载和全局 keydown 监听。
+const isDocPage = computed(() => {
+    const layout = frontmatter.value.pageLayout;
+    return (
+        !frontmatter.value.home && (layout === undefined || layout === "doc") && !page.value.path.endsWith("/404.html")
+    );
+});
 const label = computed(() => {
     if (page.value.path.startsWith("/en/")) return focused.value ? "Exit focus mode" : "Focus mode";
     return focused.value ? "退出专注阅读" : "专注阅读";
@@ -25,12 +35,29 @@ function onKey(event: KeyboardEvent) {
 }
 
 watch(() => page.value.path, exit);
-onMounted(() => window.addEventListener("keydown", onKey));
-onUnmounted(() => window.removeEventListener("keydown", onKey));
+
+let keyListenerAttached = false;
+function syncKeyListener(visible: boolean) {
+    if (typeof window === "undefined") return;
+    if (visible && !keyListenerAttached) {
+        window.addEventListener("keydown", onKey);
+        keyListenerAttached = true;
+    } else if (!visible && keyListenerAttached) {
+        window.removeEventListener("keydown", onKey);
+        keyListenerAttached = false;
+    }
+}
+
+watch(isDocPage, (visible) => {
+    if (!visible) exit();
+    syncKeyListener(visible);
+});
+onMounted(() => syncKeyListener(isDocPage.value));
+onUnmounted(() => syncKeyListener(false));
 </script>
 
 <template>
-    <div class="reading-tools">
+    <div v-if="isDocPage" class="reading-tools">
         <button
             class="reading-mode"
             :aria-pressed="focused"

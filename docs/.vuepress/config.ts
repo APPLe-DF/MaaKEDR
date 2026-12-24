@@ -27,7 +27,7 @@ export default defineUserConfig({
   plugins: [],
 
   head: [
-    ['link', { rel: 'icon', type: 'image/png', href: `${BASE_URL}images/maakedr-logo_512x512.png` }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${BASE_URL}images/favicon-32x32.png` }],
     ['meta', { name: 'baidu-site-verification', content: 'codeva-GnOwnwiCSA' }],
     ['meta', { name: 'msvalidate.01', content: '6A49AB032E4ED1D8DC8BD5B30324C3ED' }],
     ['meta', { name: 'google-site-verification', content: 'bLO4xMnM1-AK3Gw_hBpnuPxb3ztH4QW0HCHK_1_M7Tg' }],
@@ -62,6 +62,29 @@ export default defineUserConfig({
     },
 
     markdown: {
+      icon: {
+        /**
+         * 主题的图标收集器只扫 Markdown、frontmatter、首页 features/hero 配置和
+         * `locales[*]` 下的导航，扫不到 Vue 组件里的 `<VPIcon>` 和顶层 `social`。
+         * 这里显式预加载这几处图标，让它们随构建内联为 CSS mask，不再运行时请求 iconify API。
+         * 以后在 Markdown 新加的图标仍会被自动收集；万一漏了，@iconify/vue 运行时兜底依然保留。
+         */
+        preload: {
+          ri: [
+            'rocket-2-line',
+            'download-2-line',
+            'error-warning-line',
+            'apps-2-line',
+            'check-line',
+            'windows-line',
+            'apple-line',
+            'terminal-box-line',
+            'android-line',
+            'computer-line',
+          ],
+          'simple-icons': ['github', 'qq'],
+        },
+      },
       image: {
         figure: true,
         lazyload: true,
@@ -90,13 +113,10 @@ export default defineUserConfig({
         /**
          * 给每页写 canonical。
          *
-         * tools/fix-docs-urls.mjs 会把每个 `xxx.html` 再复制一份到 `xxx/index.html`，
-         * 于是每篇文档都有两个内容完全相同的 URL（构建产物 107 个 HTML 对应 57 个页面）。
-         * 不声明首选地址的话，搜索引擎会把它当成两份重复内容，权重被摊薄。
-         *
-         * 统一指向目录形式（`/xxx/`）：它既是 GitHub Pages 深链接最自然的形式，
-         * 也是 sitemap 之外那份副本能通过 canonical 收敛到的目标。
-         * 首页本身就是 `/`、`/zh/`、`/en/`，去掉末尾的 index.html 即可。
+         * tools/fix-docs-urls.mjs 会把每个 `xxx.html` 再复制一份到 `xxx/index.html`
+         * （为 GitHub Pages 目录式深链接保留兼容）。副本页面同样带有这里的 canonical，
+         * 与 sitemap 中的 `xxx.html` 保持一致，搜索引擎会收敛到首选地址而不会摊薄权重。
+         * 首页 `/`、`/zh/`、`/en/` 的 path 本身就是 `index.html`，去掉后即为目录地址。
          */
         canonical: (page) => `${HOSTNAME}${BASE_URL.replace(/\/$/, '')}${page.path.replace(/index\.html$/, '')}`,
 

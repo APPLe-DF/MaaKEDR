@@ -1,7 +1,7 @@
 ---
 title: "Project Structure"
 order: 5
-icon: "ri:folder-tree-fill"
+icon: "ri:folder-2-fill"
 ---
 
 # Project Structure

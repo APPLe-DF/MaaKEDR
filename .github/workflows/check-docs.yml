@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      - "tools/gen-docs-*.mjs"
+      - "tools/fix-docs-urls.mjs"
       - "package.json"
       - "pnpm-lock.yaml"
   push:
     branches: [main, master]
     paths:
       - "docs/**"
+      - "tools/gen-docs-*.mjs"
+      - "tools/fix-docs-urls.mjs"
       - "package.json"
       - "pnpm-lock.yaml"
   workflow_dispatch:

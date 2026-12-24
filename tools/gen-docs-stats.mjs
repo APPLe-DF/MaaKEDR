@@ -1,3 +1,4 @@
+import {execFileSync} from "node:child_process";
 import {mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -140,11 +141,44 @@ function countDocs() {
     return per;
 }
 
-function main() {
+// 优先用 HEAD 提交时间而不是当前时间：同一 commit 在全新环境（如 CI）构建出的 JSON 字节完全一致，
+// 不会因为 generatedAt 变化导致引用它的 JS chunk 每次换 hash。
+function resolveGeneratedAt(figures, previousStats) {
+    if (isUsableStats(previousStats) && typeof previousStats.generatedAt === "string") {
+        const unchanged = FIGURES.every((key) => previousStats[key] === figures[key]);
+        if (unchanged) return previousStats.generatedAt;
+    }
+    try {
+        const committedAt = execFileSync(
+            "git",
+            [
+                "log",
+                "-1",
+                "--format=%cI",
+                "HEAD",
+            ],
+            {
+                cwd: ROOT,
+                encoding: "utf8",
+                stdio: [
+                    "ignore",
+                    "pipe",
+                    "ignore",
+                ],
+                timeout: 5000,
+            },
+        ).trim();
+        if (!Number.isNaN(Date.parse(committedAt))) return new Date(committedAt).toISOString();
+    } catch {
+        // 非 git 环境（如下载源码 zip 构建）退回当前时间。
+    }
+    return new Date().toISOString();
+}
+
+function computeFigures() {
     const pipeline = countPipeline();
     const docs = countDocs();
     return {
-        generatedAt: new Date().toISOString(),
         tasks: countTasks(),
         pipelineFiles: pipeline.files,
         pipelineNodes: pipeline.nodes,
@@ -155,21 +189,19 @@ function main() {
     };
 }
 
-let stats;
+let figures;
 try {
-    stats = main();
+    figures = computeFigures();
 } catch (error) {
     keep(error instanceof Error ? error.message : String(error));
     process.exit(0);
 }
 
+const previousStats = readPrevious();
+const stats = {generatedAt: resolveGeneratedAt(figures, previousStats), ...figures};
+
 const next = `${JSON.stringify(stats, null, 4)}\n`;
-let previous = null;
-try {
-    previous = readFileSync(OUT, "utf8");
-} catch {
-    /* first run */
-}
+const previous = existsSync(OUT) ? readFileSync(OUT, "utf8") : null;
 
 if (next === previous) {
     console.log(`[gen-docs-stats] ${stats.pipelineNodes} nodes across ${stats.tasks} tasks — unchanged`);

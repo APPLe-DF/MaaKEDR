@@ -1,7 +1,7 @@
 ---
 title: "项目结构说明"
 order: 5
-icon: "ri:folder-tree-fill"
+icon: "ri:folder-2-fill"
 ---
 
 # 项目结构
