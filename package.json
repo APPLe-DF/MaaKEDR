@@ -1,6 +1,6 @@
 {
     "devDependencies": {
-        "@iconify/json": "^2.2.573",
+        "@iconify/json": "^2.2.574",
         "@nekosu/maa-tools": "1.4.4",
         "@nekosu/prettier-plugin-maafw-sort": "1.3.0",
         "@vue/runtime-core": "^3.5.48",
